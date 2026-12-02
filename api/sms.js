@@ -50,6 +50,13 @@ function normalisePhone(phone) {
   return n;
 }
 
+// ── First name title case ───────────────────────────────────────────────────
+function firstName(str) {
+  if (!str) return "";
+  const first = str.trim().split(/\s+/)[0];
+  return first.charAt(0).toUpperCase() + first.toLowerCase().slice(1);
+}
+
 // ── Title case (full name) ───────────────────────────────────────────────────
 function titleCase(str) {
   if (!str) return "";
@@ -222,10 +229,10 @@ async function handleCron(req, res) {
       timeZone: "Africa/Accra",
     });
 
+    const procedure = event.summary || "appointment";
     const message =
-      `Hello ${titleCase(name)}, this is a reminder that your appointment is scheduled` +
-      ` for ${tomorrowStr} at ${timeStr}.` +
-      ` Please call 030 244 8742 if you would like to reschedule.`;
+      `Hi ${firstName(name)}, we're looking forward to seeing you tomorrow, ${tomorrowStr}, at ${timeStr} for your ${procedure}.` +
+      ` Need to make a change? Just give us a call at 030 244 8742.`;
 
     try {
       await sendMnotify(phone, message);
