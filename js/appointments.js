@@ -7,6 +7,57 @@ document.getElementById("refreshBtn").addEventListener("click",async()=>{
   document.getElementById("refreshBtn").textContent="↻";
 });
 document.getElementById("searchInput").addEventListener("input",()=>{currentPage=1;renderAll();});
+function filterByDate(dateVal){
+  if(!dateVal) return;
+  const searchInput=document.getElementById("searchInput");
+  searchInput.value="";
+  currentPage=1;
+  const filtered=allAppointments.filter(a=>a.dateRaw.startsWith(dateVal));
+  const totalPages=Math.ceil(filtered.length/PAGE_SIZE);
+  const paginated=filtered.slice(0,PAGE_SIZE);
+  const todayStr=getAccraToday();
+  const weekEnd=new Date(new Date(todayStr+"T00:00:00").getTime()+7*86400000);
+  document.getElementById("statTotal").textContent=allAppointments.length;
+  document.getElementById("statToday").textContent=allAppointments.filter(a=>a.dateRaw.startsWith(todayStr)).length;
+  document.getElementById("statWeek").textContent=allAppointments.filter(a=>new Date(a.dateRaw)<=weekEnd).length;
+  if(filtered.length===0){document.getElementById("apptContent").innerHTML=`<div class="state-msg"><div class="icon">📅</div><p>No appointments found for ${dateVal}. <button class="btn-ghost btn-sm" onclick="document.getElementById('dateFilterInput').value='';renderAll();" style="margin-top:0.5rem">Clear Date Filter</button></p></div>`;return;}
+  const byDate={};paginated.forEach(a=>{const k=a.dateRaw.split("T")[0];if(!byDate[k])byDate[k]=[];byDate[k].push(a);});
+  const allByDate={};filtered.forEach(a=>{const k=a.dateRaw.split("T")[0];allByDate[k]=(allByDate[k]||0)+1;});
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem"><span style="font-size:0.85rem;font-weight:600;color:var(--muted)">Showing appointments for ${dateVal} (${filtered.length})</span><button class="btn-ghost btn-sm" onclick="document.getElementById('dateFilterInput').value='';renderAll();">Show All</button></div>`;
+  Object.entries(byDate).forEach(([dk,appts])=>{
+    const isT=dk===todayStr;const cnt=allByDate[dk]||appts.length;const lbl=isT?`Today - ${appts[0].date}`:appts[0].date;
+    html+=`<div class="date-group-header">${lbl}<span class="day-count">${cnt} appt${cnt!==1?"s":""}</span></div><div class="appt-list">`;
+    appts.forEach(a=>{
+        const tr=a.time;
+        const src=a.isWebBooking?`<span class="source-badge web">Website</span>`:`<span class="source-badge manual">Manual</span>`;
+      const notesH=(a.notes||"").trim()?`<div class="appt-notes">${escHtml(a.notes)}</div>`:`<div class="appt-no-notes">No notes</div>`;
+      const hasDet=a.patient||a.phone||a.email||a.service;
+      const det=hasDet?`<div class="appt-details">
+        ${a.patient?`<div class="appt-detail"><span class="detail-label">Patient</span><span class="detail-value">${escHtml(a.patient)}</span></div>`:""}
+        ${a.service?`<div class="appt-detail"><span class="detail-label">Service</span><span class="detail-value service-badge">${escHtml(a.service)}</span></div>`:""}
+        ${a.phone?`<div class="appt-detail"><span class="detail-label">Phone</span><span class="detail-value"><a href="tel:${a.phone.replace(/\s/g,"")}">${escHtml(a.phone)}</a></span></div>`:""}
+        ${a.email?`<div class="appt-detail"><span class="detail-label">Email</span><span class="detail-value"><a href="mailto:${escHtml(a.email)}">${escHtml(a.email)}</a></span></div>`:""}
+      </div>`:"";
+      html+=`<div class="appt-card${isT?" today-card":""}" id="card-${a.id}" data-id="${a.id}">
+        <div class="appt-top"><span class="appt-time${isT?" today-time":""}">${tr}</span><div><div class="appt-title">${escHtml(a.title)}</div>${src}</div></div>
+        ${det}
+        <div class="notes-display">${notesH}</div>
+        <div class="edit-area" style="display:none"><textarea class="edit-textarea" placeholder="Add notes…"></textarea><div style="display:flex;gap:0.4rem;margin-top:0.4rem"><button class="save-btn">Save</button><button class="cancel-edit-btn">Cancel</button></div></div>
+        <div class="appt-card-actions">
+          ${(a.phone) ? `<button class="remind-btn" onclick="event.stopPropagation();sendManualReminder('${escAttr(a.id)}','${escAttr(a.phone)}','${escAttr(a.patient||a.title)}','${escAttr(a.dateRaw)}','${escAttr(a.time||'')}')">Remind</button>` : ""}
+          <button class="edit-btn">Edit Notes</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  });
+  if(totalPages>1){
+    html+=`<div class="pagination"><button class="page-btn" disabled>← Prev</button>`;
+    for(let i=1;i<=totalPages;i++){if(i===1||i===totalPages||Math.abs(i-currentPage)<=1)html+=`<button class="page-btn${i===currentPage?" active":""}" onclick="changePage(${i})">${i}</button>`;else if(Math.abs(i-currentPage)===2)html+=`<span class="page-ellipsis">…</span>`;}
+    html+=`<button class="page-btn" disabled>Next →</button></div>`;
+  }
+  document.getElementById("apptContent").innerHTML=html;
+}
 
 // New Appointment Modal
 const newApptModal=document.getElementById("newApptModal");
@@ -85,7 +136,6 @@ function renderAll(){
   const totalPages=Math.ceil(filtered.length/PAGE_SIZE);
   if(currentPage>totalPages)currentPage=1;
   const paginated=filtered.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
-  document.getElementById("resultCount").textContent=search?`${filtered.length} result${filtered.length!==1?"s":""}`:`${filtered.length} appt${filtered.length!==1?"s":""}`;
   if(filtered.length===0){document.getElementById("apptContent").innerHTML=`<div class="state-msg"><div class="icon">🦷</div><p>${search?"No appointments found.":"No upcoming appointments."}</p></div>`;return;}
   const byDate={};paginated.forEach(a=>{const k=a.dateRaw.split("T")[0];if(!byDate[k])byDate[k]=[];byDate[k].push(a);});
   const allByDate={};filtered.forEach(a=>{const k=a.dateRaw.split("T")[0];allByDate[k]=(allByDate[k]||0)+1;});

@@ -25,22 +25,24 @@ const { google } = require("googleapis");
 const { applyCors } = require("./_cors");
 const { createClient } = require("@supabase/supabase-js");
 
-// ── Ghana public holidays (MM-DD, message) ──────────────────────────────────
+// ── Ghana public holidays & special days (MM-DD, message, gender filter: 0=Male, 1=Female, null=All) ──
 const GHANA_HOLIDAYS = [
-  { date: "01-01", name: "New Year's Day", message: "Happy New Year! Wishing you a healthy and bright year from Rivers Dental Clinic." },
-  { date: "03-06", name: "Founders' Day", message: "Happy Founders' Day! Thank you for being part of our dental family." },
-  { date: "12-25", name: "Christmas Day", message: "Merry Christmas from Rivers Dental Clinic! Wishing you joy and great oral health." },
-  { date: "12-26", name: "Boxing Day", message: "Happy Boxing Day! Hope you're having a wonderful time with loved ones." },
+  { date: "01-01", name: "New Year's Day", message: "Happy New Year! Wishing you a healthy and bright year from Rivers Dental Clinic.", gender: null },
+  { date: "03-06", name: "Founders' Day", message: "Happy Founders' Day! Thank you for being part of our dental family.", gender: null },
+  { date: "05-10", name: "Mother's Day", message: "Happy Mother's Day! Thank you for your endless love and care. Wishing you wonderful health and a bright smile from Rivers Dental Clinic.", gender: 1 }, // 1 = Female
+  { date: "06-21", name: "Father's Day", message: "Happy Father's Day! Thank you for your strength and dedication. Wishing you great health and a wonderful smile from Rivers Dental Clinic.", gender: 0 }, // 0 = Male
+  { date: "12-25", name: "Christmas Day", message: "Merry Christmas from Rivers Dental Clinic! Wishing you joy and great oral health.", gender: null },
+  { date: "12-26", name: "Boxing Day", message: "Happy Boxing Day! Hope you're having a wonderful time with loved ones.", gender: null },
 ];
 
 // ── Follow-up SMS recurring dates (MM-DD) — 4-5 times per year ────────────────
 // Starting from 02-14 (Valentine's Day), then every ~3 months: Feb, May, Aug, Nov
 const FOLLOWUP_SMS_DATES = [
-  "02-14", // Mid-February
+  "02-10", // Mid-February
   "05-15", // Mid-May
   "08-15", // Mid-August
   "11-15", // Mid-November
-];
+];1
 
 // ── Phone normalisation ──────────────────────────────────────────────────────
 function normalisePhone(phone) {
@@ -50,11 +52,41 @@ function normalisePhone(phone) {
   return n;
 }
 
-// ── First name title case ───────────────────────────────────────────────────
+// ── First name title case (keeping title + first name, e.g. "Miss Lydia") ─────
 function firstName(str) {
   if (!str) return "";
-  const first = str.trim().split(/\s+/)[0];
-  return first.charAt(0).toUpperCase() + first.toLowerCase().slice(1);
+  const titles = new Set([
+    "mr", "mrs", "ms", "miss", "dr","aunty", "madam", "prof", "rev", "ps", "pastor",
+    "hon", "esq", "chief", "deacon", "deaconess", "elder", "lady", "sir"
+  ]);
+
+  const words = str.trim().split(/\s+/);
+  // Collect leading title words (handling trailing dots like "Dr.", "Mrs.")
+  const collected = [];
+  let idx = 0;
+  while (idx < words.length) {
+    const cleanWord = words[idx].toLowerCase().replace(/\./g, "");
+    if (titles.has(cleanWord)) {
+      collected.push(words[idx]);
+      idx++;
+    } else {
+      break;
+    }
+  }
+
+  // Include the first actual name word after the titles
+  if (idx < words.length) {
+    collected.push(words[idx]);
+  }
+
+  if (collected.length === 0) {
+    const first = words[0] || "";
+    return first.charAt(0).toUpperCase() + first.toLowerCase().slice(1);
+  }
+
+  return collected
+    .map(w => w.charAt(0).toUpperCase() + w.toLowerCase().slice(1))
+    .join(" ");
 }
 
 // ── Title case (full name) ───────────────────────────────────────────────────
@@ -329,23 +361,31 @@ async function handleHoliday(req, res) {
 
     console.log(`[sms-holiday] Today is ${holiday.name}`);
 
-    // Fetch all patients with phone and opted in to holiday SMS
+    // Fetch all patients with phone and opted in to holiday SMS, including gender
     const { data: patients, error } = await supabase
       .from("patients")
-      .select("name, phone, sms_optout_holiday")
+      .select("name, phone, gender, sms_optout_holiday")
       .neq("phone", null)
       .not("phone", "eq", "")
       .eq("sms_optout_holiday", true);
 
     if (error) throw error;
 
-    console.log(`[sms-holiday] Sending to ${patients.length} patient(s)`);
+    // Filter by gender if holiday specifies one (0 = Male for Father's Day, 1 = Female for Mother's Day)
+    const targetPatients = patients.filter((p) => {
+      if (holiday.gender !== null && holiday.gender !== undefined) {
+        return p.gender === holiday.gender;
+      }
+      return true;
+    });
+
+    console.log(`[sms-holiday] Sending to ${targetPatients.length} patient(s)`);
 
     let sent = 0,
       skipped = 0,
       failed = 0;
 
-    for (const patient of patients) {
+    for (const patient of targetPatients) {
       try {
         await sendMnotify(patient.phone, holiday.message);
         console.log(`[sms-holiday] ✅ Sent to ${patient.name}`);
