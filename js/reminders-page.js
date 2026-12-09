@@ -306,25 +306,20 @@ if(!window.originalShowPageReminders){
   };
 }
 
-// Send all 5 SMS types to a single patient for testing
+// Send all 5 SMS types to a single phone and name for testing
 async function sendTestToPatient(){
-  const inputVal=(document.getElementById("testPatientRef")?.value||"").trim();
-  if(!inputVal){showToast("Please enter a patient reference number or name",true);return;}
+  const name=(document.getElementById("testSMSName")?.value||"").trim();
+  const phone=(document.getElementById("testSMSPhone")?.value||"").trim();
+  if(!name){showToast("Please enter a patient name",true);return;}
+  if(!phone){showToast("Please enter a phone number",true);return;}
 
-  // Resolve reference number if user typed a name or reference
-  let ref = inputVal;
-  const match = allSMSPatients.find(p => p.reference_number.toLowerCase() === inputVal.toLowerCase() || (p.name && p.name.toLowerCase().includes(inputVal.toLowerCase())));
-  if(match){
-    ref = match.reference_number;
-  }
-
-  if(!confirm(`Send all 5 test SMS types to patient ${ref}?\n\nBirthday, Holiday, Review, Followup, and one Appointment reminder.\n\nThis will send real SMS to the patient's phone number.`))return;
+  if(!confirm(`Send all 5 test SMS types to ${name} (${phone})?\n\nBirthday, Holiday, Review, Followup, and Appointment reminder.\n\nThis will send real SMS to the phone number.`))return;
 
   try{
     const res=await fetch(`${API_BASE}/api/sms`,{
       method:"POST",
       headers:{"Content-Type":"application/json",...authHeader()},
-      body:JSON.stringify({trigger:"test-all",reference_number:ref})
+      body:JSON.stringify({trigger:"test-all",name:name,phone:phone})
     });
     const data=await res.json();
     if(res.ok){

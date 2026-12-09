@@ -577,37 +577,28 @@ async function handleFollowup(req, res) {
 // ──────────────────────────────────────────────────────────────────────────────
 // TEST: Send all SMS types to a single patient (for testing with real DB)
 // ──────────────────────────────────────────────────────────────────────────────
-async function handleTestAll(req, res, body) {
+async function handleTestAll(res, body) {
   if (!process.env.MNOTIFY_API_KEY) {
     return res.status(500).json({ error: "MNOTIFY_API_KEY not configured" });
   }
 
-  const ref = body.reference_number;
-  if (!ref) {
-    return res.status(400).json({ error: "reference_number is required" });
+  const name = (body.name || "").trim();
+  const phone = (body.phone || "").trim();
+  if (!name) {
+    return res.status(400).json({ error: "Patient name is required" });
+  }
+  if (!phone) {
+    return res.status(400).json({ error: "Phone number is required" });
   }
 
   try {
-    const supabase = getSupabaseClient();
-
-    // Get patient details
-    const { data: patient, error: patientErr } = await supabase
-      .from("patients")
-      .select("name, phone")
-      .eq("reference_number", ref)
-      .single();
-
-    if (patientErr || !patient || !patient.phone) {
-      return res.status(404).json({ error: "Patient not found or has no phone" });
-    }
-
     const results = {};
     let totalSent = 0;
 
     // Test Birthday SMS
     try {
-      const msg = `Happy Birthday, ${titleCase(patient.name)}! Thank you for choosing Rivers Dental Clinic. Wishing you a year of healthy smiles!`;
-      await sendMnotify(patient.phone, msg);
+      const msg = `Happy Birthday, ${titleCase(name)}! Thank you for choosing Rivers Dental Clinic. Wishing you a year of healthy smiles!`;
+      await sendMnotify(phone, msg);
       results.birthday = "sent";
       totalSent++;
     } catch (e) {
@@ -617,7 +608,7 @@ async function handleTestAll(req, res, body) {
     // Test Holiday SMS
     try {
       const holiday = GHANA_HOLIDAYS[0]; // Send first holiday for test
-      await sendMnotify(patient.phone, holiday.message);
+      await sendMnotify(phone, holiday.message);
       results.holiday = "sent";
       totalSent++;
     } catch (e) {
@@ -626,8 +617,8 @@ async function handleTestAll(req, res, body) {
 
     // Test Review SMS
     try {
-      const testMsg = `Hello ${titleCase(patient.name)}, it's time for your dental review! Please call 030 244 8742 to schedule your visit.`;
-      await sendMnotify(patient.phone, testMsg);
+      const testMsg = `Hello ${titleCase(name)}, it's time for your dental review! Please call 030 244 8742 to schedule your visit.`;
+      await sendMnotify(phone, testMsg);
       results.review = "sent";
       totalSent++;
     } catch (e) {
@@ -636,16 +627,26 @@ async function handleTestAll(req, res, body) {
 
     // Test Followup SMS
     try {
-      const testMsg = `Hello ${titleCase(patient.name)}, thank you for choosing Rivers Dental Clinic! We appreciate your trust in our services. Call 030 244 8742 to schedule your next visit.`;
-      await sendMnotify(patient.phone, testMsg);
+      const testMsg = `Hello ${titleCase(name)}, thank you for choosing Rivers Dental Clinic! We appreciate your trust in our services. Call 030 244 8742 to schedule your next visit.`;
+      await sendMnotify(phone, testMsg);
       results.followup = "sent";
       totalSent++;
     } catch (e) {
       results.followup = `error: ${e.message}`;
     }
 
-    console.log(`[sms-test-all] Sent ${totalSent} test SMS to ${ref}`);
-    return res.status(200).json({ ...results, trigger: "test-all", reference_number: ref, totalSent });
+    // Test Appointment SMS
+    try {
+      const testMsg = `Reminder: You have a dental appointment at Rivers Dental Clinic tomorrow. Please call 030 244 8742 if you need to reschedule.`;
+      await sendMnotify(phone, testMsg);
+      results.appointment = "sent";
+      totalSent++;
+    } catch (e) {
+      results.appointment = `error: ${e.message}`;
+    }
+
+    console.log(`[sms-test-all] Sent ${totalSent} test SMS to ${phone} (${name})`);
+    return res.status(200).json({ ...results, trigger: "test-all", phone, totalSent });
   } catch (err) {
     console.error("[sms-test-all] Error:", err.message);
     return res.status(500).json({ error: err.message });
@@ -707,8 +708,16 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Invalid JSON" });
   }
 
-  // Cron and scheduled triggers (birthday, holiday, review, followup) require Bearer token only
+  // Cron, scheduled, and test-all triggers require dashboard auth (or Bearer token)
   if (body && ["cron", "birthday", "holiday", "review", "followup", "test-all"].includes(body.trigger)) {
+    // For test-all, allow either valid bearer token OR dashboard auth request
+    if (body.trigger === "test-all") {
+      if (!verifyBearerToken(req) && !authRequest(req)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      return handleTestAll(req, res, body);
+    }
+
     if (!verifyBearerToken(req)) {
       return res.status(401).json({ error: "Unauthorized" });
     }
@@ -718,7 +727,6 @@ module.exports = async function handler(req, res) {
     if (body.trigger === "holiday") return handleHoliday(req, res);
     if (body.trigger === "review") return handleReview(req, res);
     if (body.trigger === "followup") return handleFollowup(req, res);
-    if (body.trigger === "test-all") return handleTestAll(req, res, body);
   }
 
   // Manual SMS requires dashboard auth

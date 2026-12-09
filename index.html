@@ -260,13 +260,17 @@
 
 <div class="info-card" style="background:white;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)">
         <div style="padding:1.5rem;border-bottom:1px solid var(--border)">
-          <h2 style="margin:0 0 0.5rem 0;font-size:0.95rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text)">Test All SMS Types to One Patient</h2>
-          <p style="margin:0;font-size:0.8rem;color:var(--muted)">Send all 5 SMS message types to a single patient to verify messaging (bypasses opt-out checks)</p>
+          <h2 style="margin:0 0 0.5rem 0;font-size:0.95rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text)">Test All SMS Types to One Number</h2>
+          <p style="margin:0;font-size:0.8rem;color:var(--muted)">Send all 5 SMS message types directly to a phone number and name (no database lookup required)</p>
         </div>
         <div style="padding:1.5rem;display:flex;gap:0.65rem;flex-wrap:wrap;align-items:flex-end">
-          <div class="form-field" style="margin-bottom:0;flex:1;min-width:250px">
-            <label for="testPatientRef">Patient Reference or Name</label>
-            <input type="text" id="testPatientRef" placeholder="e.g. RDC/26/2384 or Kofi Mensah" style="border:1px solid var(--border);border-radius:6px;padding:0.5rem 0.85rem;font-size:0.85rem;font-family:'Plus Jakarta Sans',sans-serif;width:100%;background:#fff">
+          <div class="form-field" style="margin-bottom:0;flex:1;min-width:200px">
+            <label for="testSMSName">Patient Name</label>
+            <input type="text" id="testSMSName" placeholder="e.g. Kofi Mensah" style="border:1px solid var(--border);border-radius:6px;padding:0.5rem 0.85rem;font-size:0.85rem;font-family:'Plus Jakarta Sans',sans-serif;width:100%;background:#fff">
+          </div>
+          <div class="form-field" style="margin-bottom:0;flex:1;min-width:200px">
+            <label for="testSMSPhone">Phone Number</label>
+            <input type="tel" id="testSMSPhone" placeholder="0244 123 456" style="border:1px solid var(--border);border-radius:6px;padding:0.5rem 0.85rem;font-size:0.85rem;font-family:'Plus Jakarta Sans',sans-serif;width:100%;background:#fff">
           </div>
           <button class="btn-primary btn-sm" onclick="sendTestToPatient()" style="min-width:150px">Send All Test SMS</button>
         </div>
