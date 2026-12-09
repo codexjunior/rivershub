@@ -348,10 +348,9 @@
       <div class="form-field"><label for="apptDuration">Duration</label><input type="text" id="apptDuration" placeholder="e.g. 30, 1:30"></div>
     </div>
     <div class="form-field">
-      <label for="apptService">Procedure</label>
-      <select id="apptService" aria-label="Procedure">
-        <option value="">Select procedure</option>
-      </select>
+      <label for="apptService">Procedure / Service</label>
+      <input type="text" id="apptService" list="actsDatalist" placeholder="Search or type procedure…">
+      <datalist id="actsDatalist"></datalist>
     </div>
     <div class="form-field"><label for="apptDescription">Notes</label><textarea id="apptDescription" placeholder="Procedure details, special instructions…"></textarea></div>
     <button class="modal-submit" id="submitNewAppt">Create Appointment</button>

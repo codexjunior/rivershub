@@ -44,7 +44,7 @@ function filterByDate(dateVal){
         <div class="notes-display">${notesH}</div>
         <div class="edit-area" style="display:none"><textarea class="edit-textarea" placeholder="Add notes…"></textarea><div style="display:flex;gap:0.4rem;margin-top:0.4rem"><button class="save-btn">Save</button><button class="cancel-edit-btn">Cancel</button></div></div>
         <div class="appt-card-actions">
-          ${(a.phone) ? `<button class="remind-btn" onclick="event.stopPropagation();sendManualReminder('${escAttr(a.id)}','${escAttr(a.phone)}','${escAttr(a.patient||a.title)}','${escAttr(a.dateRaw)}','${escAttr(a.time||'')}')">Remind</button>` : ""}
+          ${(a.phone) ? `<button class="remind-btn" onclick="event.stopPropagation();sendManualReminder('${escAttr(a.id)}','${escAttr(a.phone)}','${escAttr(a.patient||a.title)}','${escAttr(a.dateRaw)}','${escAttr(a.time||'')}','${escAttr(a.service||'')}')">Remind</button>` : ""}
           <button class="edit-btn">Edit Notes</button>
         </div>
       </div>`;
@@ -164,7 +164,7 @@ function renderAll(){
         <div class="notes-display">${notesH}</div>
         <div class="edit-area" style="display:none"><textarea class="edit-textarea" placeholder="Add notes…"></textarea><div style="display:flex;gap:0.4rem;margin-top:0.4rem"><button class="save-btn">Save</button><button class="cancel-edit-btn">Cancel</button></div></div>
         <div class="appt-card-actions">
-          ${(a.phone) ? `<button class="remind-btn" onclick="event.stopPropagation();sendManualReminder('${escAttr(a.id)}','${escAttr(a.phone)}','${escAttr(a.patient||a.title)}','${escAttr(a.dateRaw)}','${escAttr(a.time||'')}')">Remind</button>` : ""}
+          ${(a.phone) ? `<button class="remind-btn" onclick="event.stopPropagation();sendManualReminder('${escAttr(a.id)}','${escAttr(a.phone)}','${escAttr(a.patient||a.title)}','${escAttr(a.dateRaw)}','${escAttr(a.time||'')}','${escAttr(a.service||'')}')">Remind</button>` : ""}
           <button class="edit-btn">Edit Notes</button>
         </div>      
       </div>`;
@@ -186,15 +186,17 @@ function changePage(p){
   document.getElementById("apptContent").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-async function sendManualReminder(eventId, phone, patientName, dateRaw, timeStr){
+async function sendManualReminder(eventId, phone, patientName, dateRaw, timeStr, serviceName){
+  const firstName = (patientName || "").trim().split(/\s+/)[0] || patientName;
   const apptDate = new Date(dateRaw).toLocaleDateString("en-GH",{
     weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"Africa/Accra",
   });
   const displayTime = timeStr || new Date(dateRaw).toLocaleTimeString("en-GH",{
     hour:"2-digit", minute:"2-digit", hour12:true, timeZone:"Africa/Accra",
   });
+  const what = serviceName ? serviceName : "appointment";
   const message =
-    `Hello ${patientName}, this is a reminder that your appointment is scheduled for ${apptDate} at ${displayTime}.` +
+    `Hello ${firstName}, this is a reminder that your ${what} is scheduled for ${apptDate} at ${displayTime}. ` +
     `Please call 030 244 8742 if you would like to reschedule. Thank you!`;
 
   if(!confirm(`Send SMS reminder?\n\nTo: ${patientName} (${phone})\n\nMessage:\n"${message}"`)) return;
