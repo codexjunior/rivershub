@@ -62,7 +62,10 @@ function filterByDate(dateVal){
 // New Appointment Modal
 const newApptModal=document.getElementById("newApptModal");
 document.getElementById("newApptBtn").addEventListener("click",()=>{
-  ["apptName","apptPhone","apptEmail","apptDate","apptTime","apptDuration","apptDescription"].forEach(id=>document.getElementById(id).value="");
+  ["apptName","apptPhone","apptEmail","apptDate","apptTime","apptDuration","apptService","apptDescription"].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value = "";
+  });
   document.getElementById("apptFormError").style.display="none";newApptModal.classList.add("open");
 });
 document.getElementById("closeNewAppt").addEventListener("click",()=>newApptModal.classList.remove("open"));
@@ -84,7 +87,8 @@ document.getElementById("submitNewAppt").addEventListener("click",async()=>{
   const btn=document.getElementById("submitNewAppt");btn.disabled=true;btn.textContent="Creating…";
   try{
     const duration=document.getElementById("apptDuration").value.trim();
-    const res=await fetch(`${API_BASE}/api/manage`,{method:"POST",headers:{"Content-Type":"application/json",...authHeader()},body:JSON.stringify({name,phone,email,date,time,duration,description:desc})});
+    const service=document.getElementById("apptService").value;
+    const res=await fetch(`${API_BASE}/api/manage`,{method:"POST",headers:{"Content-Type":"application/json",...authHeader()},body:JSON.stringify({name,phone,email,date,time,duration,service,description:desc})});
     const data=await res.json();
     if(res.ok&&data.success){newApptModal.classList.remove("open");showToast("✅ Appointment created");const r2=await fetch(`${API_BASE}/api/appointments`,{headers:authHeader()});const d2=await r2.json();allAppointments=d2.appointments;renderAll();}
     else{errEl.textContent=data.error||"Failed.";errEl.style.display="block";}

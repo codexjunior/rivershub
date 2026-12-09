@@ -11,6 +11,11 @@ async function loadMedicalActs(){
     ACT_PRICES={};
     (data.acts||[]).forEach(a=>{ACT_PRICES[a.name]=parseFloat(a.price)||0;});
     ACTS=Object.keys(ACT_PRICES).sort();
+    // Populate appointment service dropdown if present
+    const apptSel = document.getElementById("apptService");
+    if(apptSel){
+      apptSel.innerHTML = `<option value="">Select procedure (optional)</option>` + ACTS.map(a=>`<option value="${escHtml(a)}">${escHtml(a)}</option>`).join("");
+    }
   }catch(e){
     console.error("Could not load medical acts",e);
   }

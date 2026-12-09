@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Deployment**: Vercel (`vercel.json`); GitHub Actions for nightly reconcile + twice-daily SMS reminders
 
 ## Recent Updates & Enhancements (December 2026)
-- **Direct Test SMS Feature**: Redesigned the "Test All SMS Types" section in the Reminders page to accept direct **Patient Name** and **Phone Number** inputs without requiring a database patient lookup or reference match.
+- **Direct Test SMS Feature**: Redesigned the "Test All SMS Types" section in the Reminders page to accept direct **Patient Name** and **Phone Number** inputs without requiring a database patient lookup or reference match. Updated `api/sms.js` (`handleTestAll` with `res, body` signature) to directly dispatch test messages.
 - **Patient List Newest-First Sorting**: Updated the patients API query (`/api/patients`) to order by `created_at` descending, ensuring newly added patients appear at the top of the list.
 - **Modern Dashboard UI & Mobile Polish**: Enhanced CSS design tokens, micro-interactions, and mobile responsive layout in `css/theme.css` to fix text box overlaps and elevate the UI to a modern SaaS dashboard standard.
 

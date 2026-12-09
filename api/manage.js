@@ -35,7 +35,7 @@ function parseDuration(str) {
 }
 
 // ─── Create event ─────────────────────────────────────────────────────────────
-async function createEvent(calendarApi, { name, phone, email, date, time, duration, description }) {
+async function createEvent(calendarApi, { name, phone, email, date, time, duration, service, description }) {
   const startIso = `${date}T${time}:00Z`;
   const startDt  = new Date(startIso);
   const durationMins = parseDuration(duration);
@@ -43,6 +43,7 @@ async function createEvent(calendarApi, { name, phone, email, date, time, durati
 
   const structuredLines = [
     `Patient: ${name}`,
+    service ? `Service: ${service}` : null,
     `Phone: ${phone}`,
     email ? `Email: ${email}` : null,
   ].filter(Boolean).join("\n");
