@@ -715,7 +715,7 @@ module.exports = async function handler(req, res) {
       if (!verifyBearerToken(req) && !authRequest(req)) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      return handleTestAll(req, res, body);
+      return handleTestAll(req, res);
     }
 
     if (!verifyBearerToken(req)) {
