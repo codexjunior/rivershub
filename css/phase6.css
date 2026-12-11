@@ -1,0 +1,162 @@
+/* ═══════════════════════════════════════════════════════════════
+   Rivers Dental · Phase 6 Additions: Patient Autocomplete, Tabs, Collapsibles
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Autocomplete dropdown for appointment patient name */
+.patient-autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 500;
+  margin-top: 4px;
+}
+.patient-auto-item {
+  padding: 0.6rem 0.85rem;
+  font-size: 0.88rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.patient-auto-item:last-child {
+  border-bottom: none;
+}
+.patient-auto-item:hover, .patient-auto-item.selected {
+  background: var(--tint-teal);
+  color: var(--blue);
+}
+.patient-auto-name {
+  font-weight: 600;
+  color: var(--blue);
+}
+.patient-auto-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* Patient Detail Tabs */
+.patient-tabs-nav {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+}
+.patient-tab-btn {
+  background: none;
+  border: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.patient-tab-btn:hover {
+  color: var(--blue);
+  background: var(--surface);
+}
+.patient-tab-btn.active {
+  color: var(--blue);
+  background: var(--tint-teal);
+}
+
+/* Collapsible Sidebar Toggle & Collapsed State */
+.sidebar-collapse-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-top: auto;
+}
+.sidebar-collapse-btn:hover {
+  background: var(--surface);
+  color: var(--blue);
+}
+
+body.sidebar-collapsed {
+  --side: 76px !important;
+}
+body.sidebar-collapsed .nav {
+  width: 76px;
+  padding: 1.4rem 0.5rem 1.2rem;
+}
+body.sidebar-collapsed .nav-brand-text,
+body.sidebar-collapsed .nav-brand-sub,
+body.sidebar-collapsed .nav-link span,
+body.sidebar-collapsed .logout-btn span,
+body.sidebar-collapsed .sidebar-collapse-btn span {
+  display: none !important;
+}
+body.sidebar-collapsed .nav-brand {
+  justify-content: center;
+  padding: 0;
+}
+body.sidebar-collapsed .nav-link {
+  justify-content: center;
+  padding: 0.7rem;
+}
+body.sidebar-collapsed .nav-link svg {
+  margin: 0;
+}
+body.sidebar-collapsed .logout-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Collapsible Patients Left Panel */
+.patients-left {
+  transition: width 0.25s ease, transform 0.25s ease;
+  position: relative;
+}
+.patients-left.collapsed {
+  width: 50px !important;
+  min-width: 50px !important;
+  overflow: hidden;
+}
+.patients-left.collapsed .patients-left-header,
+.patients-left.collapsed .patients-list-scroll,
+.patients-left.collapsed #patientListPagination {
+  display: none !important;
+}
+.patients-left-toggle {
+  position: absolute;
+  right: -14px;
+  top: 18px;
+  width: 28px;
+  height: 28px;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 50;
+  box-shadow: var(--shadow-sm);
+  color: var(--blue);
+  font-size: 0.75rem;
+  transition: transform 0.25s ease;
+}
+.patients-left.collapsed .patients-left-toggle {
+  transform: rotate(180deg);
+  right: 11px;
+}

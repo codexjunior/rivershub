@@ -17,7 +17,7 @@ jobs:
             --max-time 60 \
             -X POST "${{ secrets.VERCEL_URL }}/api/sync-reconcile" \
             -H "Content-Type: application/json" \
-            -d "{\"sync_token\":\"${{ secrets.SYNC_TOKEN }}\",\"dry_run\":false}" \
+            -d "{\"sync_token\":\"${{ secrets.SYNC_TOKEN }}\",\"dry_run\":false,\"force\":true}" \
             | tee /dev/stderr \
             | python3 -c "
           import json, sys
