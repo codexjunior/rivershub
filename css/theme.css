@@ -368,85 +368,68 @@ button, input, select, textarea {
   color: var(--muted);
 }
 
-/* Patient Detail Tabs */
-.patient-tabs-nav {
-  display: flex;
-  gap: 0.5rem;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.5rem;
-}
-.patient-tab-btn {
-  background: none;
-  border: none;
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--muted);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.patient-tab-btn:hover {
-  color: var(--blue);
-  background: var(--surface);
-}
-.patient-tab-btn.active {
-  color: var(--blue);
-  background: var(--tint-teal);
+/* ═══ Phase 6b: sidebar, patient tabs, appointment list ═══ */
+
+/* Logo is the toggle; Sign Out is a real icon button at the foot of the nav */
+.nav-brand{background:none;border:0;font:inherit;color:inherit;text-align:left}
+.nav-brand-copy{display:block}
+.nav-brand-text{display:block}
+.logout-btn{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:.6rem}
+.logout-btn svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Desktop only, so a saved "collapsed" state can never break the mobile top bar */
+@media(min-width:861px){
+  .app{transition:padding-left .25s var(--ease)}
+  .nav{transition:width .25s var(--ease),padding .25s var(--ease)}
+  .nav-brand{padding:.4rem .5rem;border-radius:var(--radius);cursor:pointer;transition:background-color .15s}
+  .nav-brand:hover{background:var(--surface)}
+
+  body.sidebar-collapsed{--side:76px}                /* .nav width and .app padding both follow it */
+  body.sidebar-collapsed .nav{padding-inline:.5rem}
+  body.sidebar-collapsed .nav-brand{justify-content:center;padding:.4rem 0}
+  body.sidebar-collapsed .nav-brand-copy{display:none}
+  body.sidebar-collapsed .nav-link,
+  body.sidebar-collapsed .logout-btn{width:48px;height:48px;min-height:48px;padding:0;margin-inline:auto;gap:0;justify-content:center}
+  /* visually hidden, not display:none, so screen readers still get the label */
+  body.sidebar-collapsed .nav-link span,
+  body.sidebar-collapsed .logout-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* wider detail pane: was 8rem each side */
+  .detail-pane{padding:1.5rem 2rem 2.5rem;max-width:1040px;margin-inline:auto}
 }
 
-/* Collapsible Sidebar Toggle & Collapsed State */
-.sidebar-collapse-btn {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  margin-top: auto;
-}
-.sidebar-collapse-btn:hover {
-  background: var(--surface);
-  color: var(--blue);
-}
+/* Patient tabs: underline bar */
+.patient-tabs-nav{display:flex;gap:.25rem;margin:0 0 1.25rem;overflow-x:auto;scrollbar-width:none;box-shadow:inset 0 -1px 0 var(--border-strong)}
+.patient-tabs-nav::-webkit-scrollbar{display:none}
+.patient-tab-btn{position:relative;flex:none;min-height:44px;padding:0 1rem;background:none;border:0;border-radius:var(--radius) var(--radius) 0 0;font-size:.92rem;font-weight:600;color:var(--text-mid);cursor:pointer;transition:color .15s,background-color .15s}
+.patient-tab-btn::after{content:"";position:absolute;left:.5rem;right:.5rem;bottom:0;height:2px;border-radius:2px;background:var(--teal);transform:scaleX(0);transition:transform .2s var(--ease)}
+.patient-tab-btn:hover{color:var(--blue);background:var(--surface)}
+.patient-tab-btn.active{color:var(--blue)}
+.patient-tab-btn.active::after{transform:scaleX(1)}
+.patient-tab-btn:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 
-body.sidebar-collapsed {
-  --side: 76px !important;
-}
-body.sidebar-collapsed .nav {
-  width: 76px;
-  padding: 1.4rem 0.5rem 1.2rem;
-}
-body.sidebar-collapsed .nav-brand-text,
-body.sidebar-collapsed .nav-brand-sub,
-body.sidebar-collapsed .nav-link span,
-body.sidebar-collapsed .logout-btn span,
-body.sidebar-collapsed .sidebar-collapse-btn span {
-  display: none !important;
-}
-body.sidebar-collapsed .nav-brand {
-  justify-content: center;
-  padding: 0;
-}
-body.sidebar-collapsed .nav-link {
-  justify-content: center;
-  padding: 0.7rem;
-}
-body.sidebar-collapsed .nav-link svg {
-  margin: 0;
-}
-body.sidebar-collapsed .logout-btn {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  justify-content: center;
-}
+/* Patient appointment list: rows, not nested cards */
+.ph-list{list-style:none;margin:0;padding:0}
+.ph-item{display:grid;grid-template-columns:4.25rem minmax(0,1fr);gap:0 1rem;padding:1rem 0;border-bottom:1px solid var(--border)}
+.ph-item:first-child{padding-top:.25rem}
+.ph-item:last-child{border-bottom:0;padding-bottom:.25rem}
+.ph-date{display:flex;flex-direction:column;align-items:center;align-self:start;padding:.55rem .25rem;border-radius:var(--radius);background:var(--tint-blue);color:var(--blue);text-align:center}
+.ph-item.is-today .ph-date{background:var(--tint-teal);color:#00625F}
+.ph-day{font-size:1.5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ph-mon{margin-top:.25rem;font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.ph-body{min-width:0}
+.ph-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;font-size:.85rem;color:var(--text-mid);font-variant-numeric:tabular-nums}
+.ph-title{margin-top:.2rem;font-size:1rem;font-weight:700;color:var(--blue);line-height:1.3;overflow-wrap:break-word}
+.ph-sub{margin-top:.15rem;font-size:.9rem;font-weight:600;color:var(--teal-ink)}
+.ph-phone{margin-top:.15rem;font-size:.9rem;color:var(--text-mid);font-variant-numeric:tabular-nums}
+.ph-phone a{color:var(--teal-ink);text-decoration:underline;text-decoration-color:rgba(0,122,118,.35);text-underline-offset:2px}
+@media(max-width:380px){.ph-item{grid-template-columns:3.5rem minmax(0,1fr);gap:0 .75rem}}
+
+.ph-group{display:flex;align-items:baseline;gap:.5rem;margin:1.25rem 0 .25rem;font-size:.95rem;font-weight:700;color:var(--blue)}
+.ph-group:first-child{margin-top:0}
+.ph-group span{font-size:.85rem;font-weight:500;color:var(--text-mid)}
+.ph-item.is-past .ph-date{background:var(--surface);color:var(--text-mid)}
+.ph-item.is-past .ph-title{color:var(--text-mid)}
 
 /* Collapsible Patients Left Panel */
 .patients-left {

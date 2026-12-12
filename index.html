@@ -47,28 +47,29 @@
 <main>
 
   <!-- TOPNAV -->
-  <nav class="nav">
-    <div class="nav-brand">
-      <img src="/imgs/rivers_dental_logo.png" alt="RDC">
-      <div>
-        <div class="nav-brand-text">Rivers Dental</div>
-        <span class="nav-brand-sub">Staff Portal</span>
-      </div>
-    </div>
-    <div class="nav-links">
-      <button class="nav-link active" data-page="appointments"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Appointments</button>
-<button class="nav-link" data-page="patients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .6 3.3 2.3 3.5 5.2"/></svg>Patients</button>
-<button class="nav-link" data-page="acts"><svg viewBox="0 0 24 24"><path d="M3 3h6v6H3V3zm0 9h6v6H3v-6zm9-9h6v6h-6V3zm0 9h6v6h-6v-6z"/></svg>Acts</button>
-<button class="nav-link" data-page="reminders"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5s-5 2.24-5 5v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6-2c1.66 0 3 1.34 3 3v2h-6V6c0-1.66 1.34-3 3-3z"/></svg>Reminders</button>
-<button class="nav-link" data-page="reports"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>Reports</button>
-      <div class="nav-divider"></div>
-      <button class="logout-btn" id="logoutBtn">Sign Out</button>
-      <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="Collapse Sidebar" aria-label="Collapse Sidebar">◀</button>
-    </div>
-    <button class="hamburger" id="hamburger" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
+  <nav class="nav" aria-label="Main">
+  <button type="button" class="nav-brand" id="navBrandToggle"
+          aria-expanded="true" aria-controls="navLinks"
+          aria-label="Collapse sidebar" title="Collapse sidebar">
+    <img src="/imgs/rivers_dental_logo.png" alt="">
+    <span class="nav-brand-copy">
+      <span class="nav-brand-text">Rivers Dental</span>
+      <span class="nav-brand-sub">Staff Portal</span>
+    </span>
+  </button>
+
+  <div class="nav-links" id="navLinks">
+    <button class="nav-link active" data-page="appointments" title="Appointments"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>Appointments</span></button>
+    <button class="nav-link" data-page="patients" title="Patients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .6 3.3 2.3 3.5 5.2"/></svg><span>Patients</span></button>
+    <button class="nav-link" data-page="acts" title="Acts"><svg viewBox="0 0 24 24"><path d="M3 3h6v6H3V3zm0 9h6v6H3v-6zm9-9h6v6h-6V3zm0 9h6v6h-6v-6z"/></svg><span>Acts</span></button>
+    <button class="nav-link" data-page="reminders" title="Reminders"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5s-5 2.24-5 5v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6-2c1.66 0 3 1.34 3 3v2h-6V6c0-1.66 1.34-3 3-3z"/></svg><span>Reminders</span></button>
+    <button class="nav-link" data-page="reports" title="Reports"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg><span>Reports</span></button>
+
+    <button class="logout-btn" id="logoutBtn" title="Sign Out"><svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></svg><span>Sign Out</span></button>
+  </div>
+
+  <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
 
   <!-- MOBILE DRAWER -->
   <div class="drawer-overlay" id="drawerOverlay"></div>

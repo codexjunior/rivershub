@@ -65,12 +65,22 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElement
 
 // ── Phase 6 Sidebar, Drawer Collapse, & Active Page Persistence ──
 document.addEventListener("DOMContentLoaded", () => {
-  const sidebarBtn = document.getElementById("sidebarCollapseBtn");
-  if (sidebarBtn) {
-    sidebarBtn.addEventListener("click", () => {
-      document.body.classList.toggle("sidebar-collapsed");
-      const isCollapsed = document.body.classList.contains("sidebar-collapsed");
-      sidebarBtn.title = isCollapsed ? "Expand Sidebar" : "Collapse Sidebar";
+  const brand = document.getElementById("navBrandToggle");
+  const DESKTOP = window.matchMedia("(min-width: 861px)");
+  if (brand) {
+    const apply = (collapsed) => {
+      document.body.classList.toggle("sidebar-collapsed", collapsed);
+      brand.setAttribute("aria-expanded", String(!collapsed));
+      const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+      brand.setAttribute("aria-label", label);
+      brand.title = label;
+    };
+    apply(localStorage.getItem("rdSidebarCollapsed") === "1");
+    brand.addEventListener("click", () => {
+      if (!DESKTOP.matches) return;               // on phones the logo is just a logo
+      const next = !document.body.classList.contains("sidebar-collapsed");
+      apply(next);
+      localStorage.setItem("rdSidebarCollapsed", next ? "1" : "0");
     });
   }
 

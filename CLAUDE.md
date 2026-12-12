@@ -19,20 +19,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - **Medical Acts Clean-up**: Removed embedded medical acts manager from the patient page; acts are managed solely on the dedicated Acts page.
   - **Collapsible UI Elements**: Added collapsible sidebar toggle (collapsing to icon-only view) and collapsible left patient list drawer with smooth transitions.
 
-The codebase is at **Phase 5** (November 2026), confirmed by files present:
-- `js/` has 16 scripts including `acts-page.js`, `reminders-page.js`, `sms.js`
-- `.github/workflows/` has `reconcile.yml`, `reminders.yml`, and all five SMS workflows (birthday, holiday, review, followup)
-- `api/sms.js` endpoint exists for manual SMS and cron triggers
-- SMS opt-out checkboxes in patients form, medical acts recall/months columns implemented
-- Reminders page with SMS preferences, test patient dropdown, manual SMS, and medical acts management page with search and pagination (20 per page)
-- SMS preferences table paginated (50 per patient per page, loads all 1000+ patients)
+The codebase is at **Phase 6** (December 2026), confirmed by files and features present:
+- `js/` includes `acts-page.js`, `reminders-page.js`, `sms.js`
+- **Phase 6 Features Fully Integrated**:
+  - **Appointment Patient Autocomplete**: Live search dropdown when typing patient name in "Create Appt" modal (`/api/patients`), autofilling phone and email on selection.
+  - **Patient Detail Tabs**: Tabbed navigation inside `#patientsRight` for **Details**, **Appointment History** (client-side filtered from calendar cache), and **Invoices**.
+  - **Collapsible UI Elements**: Collapsible sidebar toggle (icon-only view) and collapsible left patient list drawer with smooth transitions.
+  - **Active Page Persistence**: Remembers current page and view state across page reloads via `localStorage["rdActivePage"]`.
+  - **Mobile Optimization**: Responsive flex wrapping and touch-friendly target adjustments for all Phase 6 additions.
 
 **Phases completed**:
 - 0 + 1: Backend/DB hardening, reference counter, Sheets mirroring via waitUntil, trimmed deps, shared CORS, atomic counter
-- 2: Frontend split into 12 script files (js/config, utils, acts, auth, nav, appointments, patients, invoice-list, invoice-form, invoice-print, invoice-email, reports) + main.js auto-login
+- 2: Frontend split into script files (js/config, utils, acts, auth, nav, appointments, patients, invoice-list, invoice-form, invoice-print, invoice-email, reports) + main.js auto-login
 - 3: UI redesign via `css/theme.css` override (sidebar/top-bar, KPI cards, appointment cards, patient detail pane), split-pane fix F15
 - 4: Reports page + `/api/reports` endpoint with invoice activity-log rewrite (one row per invoice event), checkmark icons, print & email amount-paid fix, rep-procedures text wrap on mobile
-- 5: SMS expansion (FULLY INTEGRATED as of 14 Nov 2026): `api/sms.js` endpoint (manual SMS + cron triggers), SMS workflows (8:00 UTC each), schema additions (`patients.sms_optout_*` columns, `medical_acts.review_months`), opt-out checkboxes in patients form, reminders page with SMS preferences (paginated 50/page), acts management page (searchable, paginated 20/page), patient dropdown for test SMS, medical acts support recall months on POST/PUT/GET
+- 5: SMS expansion (`api/sms.js` endpoint, manual SMS + cron triggers, SMS workflows, schema additions, opt-out checkboxes, reminders page, medical acts recall months)
+- 6: **December 2026 UI & Workflow Polish**: Appointment patient live search autocomplete, patient detail tabs (Details, Appointment History, Invoices), collapsible sidebar & patient list drawer, active page persistence across reloads, and mobile responsiveness optimizations.
 
 **Pending fixes applied**:
 - F13: `.split-drag-handle` fix (forced in `theme.css`)

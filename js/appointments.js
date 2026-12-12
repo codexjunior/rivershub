@@ -61,15 +61,17 @@ function filterByDate(dateVal){
 
 // New Appointment Modal
 const newApptModal=document.getElementById("newApptModal");
-document.getElementById("newApptBtn").addEventListener("click",()=>{
-  ["apptName","apptPhone","apptEmail","apptDate","apptTime","apptDuration","apptService","apptDescription"].forEach(id=>{
-    const el = document.getElementById(id);
-    if(el) el.value = "";
-  });
-  document.getElementById("apptFormError").style.display="none";newApptModal.classList.add("open");
-});
-document.getElementById("closeNewAppt").addEventListener("click",()=>newApptModal.classList.remove("open"));
-newApptModal.addEventListener("click",e=>{if(e.target===newApptModal)newApptModal.classList.remove("open");});
+function openNewApptModal(prefill) {
+  const p = prefill || {};
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+  set("apptName", p.name); set("apptPhone", p.phone); set("apptEmail", p.email);
+  ["apptDate", "apptTime", "apptDuration", "apptService", "apptDescription"].forEach(id => set(id, ""));
+  document.getElementById("apptFormError").style.display = "none";
+  newApptModal.classList.add("open");
+  document.getElementById(p.name ? "apptDate" : "apptName").focus();   // patient known → jump to date
+}
+document.getElementById("newApptBtn").addEventListener("click", () => openNewApptModal());
+
 
 // Patient Autocomplete in New Appointment Modal
 document.addEventListener("DOMContentLoaded", () => {
@@ -146,6 +148,7 @@ document.getElementById("submitNewAppt").addEventListener("click",async()=>{
     const res=await fetch(`${API_BASE}/api/manage`,{method:"POST",headers:{"Content-Type":"application/json",...authHeader()},body:JSON.stringify({name,phone,email,date,time,duration,service,description:desc})});
     const data=await res.json();
     if(res.ok&&data.success){newApptModal.classList.remove("open");showToast("✅ Appointment created");const r2=await fetch(`${API_BASE}/api/appointments`,{headers:authHeader()});const d2=await r2.json();allAppointments=d2.appointments;renderAll();}
+    if(typeof refreshPatientApptHistory==="function")refreshPatientApptHistory(true);
     else{errEl.textContent=data.error||"Failed.";errEl.style.display="block";}
   }catch{errEl.textContent="Network error.";errEl.style.display="block";}
   btn.disabled=false;btn.textContent="Create Appointment";
@@ -175,6 +178,7 @@ document.getElementById("apptContent").addEventListener("click",async function(e
       const data=await res.json();
       if(res.ok&&data.success){
         if(appt)appt.notes=newNotes;
+        if (typeof apptHistoryCache !== "undefined") apptHistoryCache.clear();
         card.querySelector(".edit-area").style.display="none";
         const nd=card.querySelector(".notes-display");nd.style.display="block";
         nd.innerHTML=newNotes?`<div class="appt-notes">${escHtml(newNotes)}</div>`:`<div class="appt-no-notes">No notes</div>`;
