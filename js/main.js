@@ -4,4 +4,8 @@
 //  functions defined in the other files (renderAll, loadMedicalActs, ...).
 // ═══════════════════════════════════════════════════════════════
 const savedPw = localStorage.getItem("rdDashPassword");
-if(savedPw){document.getElementById("passwordInput").value=savedPw;attemptLogin();}
+if(savedPw){
+  currentPassword = savedPw;   // so early requests are authenticated
+  document.getElementById("passwordInput").value = savedPw;
+  attemptLogin();
+}
