@@ -448,8 +448,105 @@ button, input, select, textarea {
 }
 
 
-/* phone-only / legacy nav pieces: hidden by default */
+/* ═══════════════════════════════════════════════════════════════
+   Mobile nav drawer, patients split handle, hidden panel toggle
+   (must stay at the END of theme.css)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Desktop: these pieces do not exist */
 .nav-page-title,
 .hamburger,
 .drawer-overlay,
-.drawer-head { display: none; }
+.drawer-head,
+.split-drag-handle { display: none; }
+
+@media (max-width: 860px) {
+
+  /* ── Top bar: brand | page title | hamburger ── */
+  .nav-brand-sub { display: none; }
+  .nav-page-title {
+    display: block; flex: 1; min-width: 0; text-align: center;
+    font-size: .95rem; font-weight: 700; color: var(--blue);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── Hamburger ── */
+  .hamburger {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; width: 44px; height: 44px; margin-right: -.5rem; flex: none;
+    background: none; border: 0; border-radius: var(--radius);
+  }
+  .hamburger:active { background: var(--surface); }
+  .hamburger span {
+    display: block; width: 22px; height: 2px; border-radius: 2px;
+    background: var(--blue); transition: transform .2s var(--ease), opacity .15s;
+  }
+  body.drawer-open .hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  body.drawer-open .hamburger span:nth-child(2) { opacity: 0; }
+  body.drawer-open .hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── Drawer (the nav links slide in from the right) ── */
+  .drawer-overlay {
+    display: block; position: fixed; inset: 0; z-index: 1;
+    background: rgba(10, 30, 50, .45);
+    opacity: 0; visibility: hidden;
+    transition: opacity .2s, visibility .2s;
+  }
+  body.drawer-open .drawer-overlay { opacity: 1; visibility: visible; }
+
+  .nav .nav-links {
+    display: flex; flex-direction: column; align-items: stretch; gap: .25rem;
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 2;
+    width: min(300px, 84vw); padding: 1rem .9rem calc(1rem + env(safe-area-inset-bottom));
+    background: #fff; box-shadow: var(--shadow);
+    overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(100%); visibility: hidden;
+    transition: transform .25s var(--ease), visibility .25s;
+  }
+  body.drawer-open .nav .nav-links { transform: none; visibility: visible; }
+  body.drawer-open { overflow: hidden; }
+
+  .drawer-head {
+    display: flex; align-items: center; gap: .7rem;
+    padding: .25rem .5rem 1rem; margin-bottom: .5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-head img { width: 36px; height: 36px; object-fit: contain; }
+  .drawer-head strong { display: block; font-size: 1rem; color: var(--blue); line-height: 1.1; }
+  .drawer-head small { display: block; font-size: .78rem; color: #007a77; font-weight: 600; }
+
+  /* ── Patients: list on top, drag handle, details below ── */
+  .patients-split {
+    --handle-h: 24px;
+    --split: .62;                       /* nav.js overwrites this while dragging */
+    display: flex; flex-direction: column;
+    height: calc(100vh - 58px - env(safe-area-inset-top));
+    height: calc(100dvh - 58px - env(safe-area-inset-top));
+    overflow: hidden;
+  }
+  .patients-split .patients-left {
+    flex: none; width: 100%; min-height: 0; overflow: hidden;
+    height: calc((100% - var(--handle-h)) * var(--split));
+    border-right: 0; border-bottom: 0;
+  }
+  .patients-split .patients-right { flex: 1; min-height: 0; overflow-y: auto; }
+  .patients-split:not(.dragging) .patients-left { transition: height .25s var(--ease); }
+
+  .split-drag-handle {
+    display: flex; align-items: center; justify-content: center;
+    flex: none; height: var(--handle-h);
+    background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    cursor: row-resize; touch-action: none;          /* touch-action is required for dragging */
+    -webkit-user-select: none; user-select: none;
+  }
+  .split-drag-handle span {
+    display: block; width: 44px; height: 4px; border-radius: 4px;
+    background: var(--border-strong); transition: background-color .15s, width .15s;
+  }
+  .split-drag-handle:hover span,
+  .split-drag-handle.is-dragging span { background: var(--teal); width: 56px; }
+  .split-drag-handle:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+  /* the collapse arrow is desktop-only */
+  .patients-left .patients-left-toggle { display: none !important; }
+}
