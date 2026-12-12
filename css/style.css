@@ -101,23 +101,7 @@ button:disabled{cursor:not-allowed}
 .nav-divider{width:1px;align-self:center;height:20px;background:rgba(255,255,255,.18);margin:0 .5rem}
 .logout-btn{align-self:center;font-size:.9rem;color:rgba(255,255,255,.78);background:none;border:1px solid rgba(255,255,255,.28);padding:0 .85rem;min-height:34px;border-radius:var(--radius);transition:color .15s,border-color .15s}
 .logout-btn:hover{color:#fff;border-color:rgba(255,255,255,.6)}
-.hamburger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;margin-right:-.5rem;background:none;border:none}
-.hamburger span{width:22px;height:2px;background:#fff;border-radius:1px}
 
-/* Drawer (mobile nav) */
-.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(10,30,50,.55);z-index:300;opacity:0;transition:opacity .2s}
-.drawer-overlay.open{opacity:1}
-.drawer{position:fixed;top:0;right:-320px;width:min(86vw,300px);height:100vh;height:100dvh;background:var(--blue);z-index:301;transition:right .25s var(--ease);display:flex;flex-direction:column}
-.drawer.open{right:0}
-.drawer-header{padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between}
-.drawer-close{background:none;border:none;color:rgba(255,255,255,.8);font-size:1.25rem;width:44px;height:44px;margin-right:-.6rem}
-.drawer-nav{padding:.75rem;display:flex;flex-direction:column;gap:.15rem;flex:1}
-.drawer-link{color:rgba(255,255,255,.82);font-size:1.05rem;font-weight:500;min-height:48px;padding:0 1rem;border-radius:var(--radius);border:none;background:none;text-align:left;width:100%;transition:background-color .15s}
-.drawer-link:hover,.drawer-link.active{color:#fff;background:rgba(255,255,255,.12)}
-.drawer-link.active{font-weight:600}
-.drawer-footer{padding:1rem 1.25rem calc(1rem + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12)}
-.drawer-logout{width:100%;min-height:46px;background:none;color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.3);border-radius:var(--radius);font-size:1rem}
-.drawer-logout:hover{background:rgba(255,255,255,.1);color:#fff}
 
 /* ── Pages ────────────────────────────────────────────────────── */
 .page{display:none;flex:1}
@@ -281,7 +265,6 @@ button:disabled{cursor:not-allowed}
 @media print {
   @page{size:A4;margin:12mm 15mm}
   body,html{background:white !important;padding:0 !important;margin:0 !important}
-  .app,.nav,.drawer,.drawer-overlay,.toast,.modal-overlay{display:none !important}
   #printInvoiceArea{display:block !important}
   .print-inv-wrap{margin-top:0%;font-family:var(--font);color:#0E1E2E;max-width:100%}
   .print-inv-header{display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:start;border-bottom:2.5pt solid #00A9A5;padding-bottom:14pt;margin-bottom:16pt}
@@ -320,13 +303,10 @@ button:disabled{cursor:not-allowed}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.error{background:var(--red)}
 
-/* ── Responsive ───────────────────────────────────────────────── */
-.split-drag-handle{display:none}
 
 @media(max-width:860px){
   .nav{padding:0 1rem}
   .nav-links{display:none}
-  .hamburger{display:flex}
   .stats-bar,.controls,.page-content{padding-left:1rem;padding-right:1rem}
   .stats-bar{gap:1.25rem}
   .page-content{padding-top:1rem;padding-bottom:6rem}
@@ -340,8 +320,6 @@ button:disabled{cursor:not-allowed}
   .patients-left-controls{flex:1;min-width:0}
   #patientCount{display:none}
   .patients-right{flex:1;min-height:120px}
-  .split-drag-handle{display:flex;align-items:center;justify-content:center;height:22px;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);cursor:row-resize;flex-shrink:0;touch-action:none}
-  .split-drag-bar{width:44px;height:4px;border-radius:2px;background:var(--border-strong)}
   .detail-pane,.edit-pane{padding:1.1rem 1rem 2.5rem}
   .edit-pane{padding-bottom:0}
   .detail-pane-name{font-size:1.45rem}

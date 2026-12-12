@@ -1,69 +1,31 @@
-// ── Resizable split pane (phone layout only) ────────────
-// Pointer Events (mouse + touch + pen in one path). The list can grow to 85% of the
-// split area, never below 220px. Leaving the phone layout clears the dragged height
-// so the desktop 3-column CSS rules again (F15).
-(function() {
-  const handle = document.getElementById('splitDragHandle');
-  const leftPane = handle && handle.previousElementSibling;
-  const split = leftPane && leftPane.parentElement;
-  if (!handle || !leftPane || !split) return;
-
-  const MOBILE = window.matchMedia('(max-width: 860px)');
-  const MIN_H = 220;
-  let dragging = false, startY = 0, startH = 0;
-
-  const maxH = () => Math.round(split.getBoundingClientRect().height * 0.85);
-
-  handle.addEventListener('pointerdown', e => {
-    if (!MOBILE.matches) return;
-    dragging = true;
-    startY = e.clientY;
-    startH = leftPane.getBoundingClientRect().height;
-    handle.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  });
-  handle.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const h = Math.min(Math.max(startH + (e.clientY - startY), MIN_H), maxH());
-    leftPane.style.height = h + 'px';
-  });
-  const stop = e => {
-    dragging = false;
-    try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
-  };
-  handle.addEventListener('pointerup', stop);
-  handle.addEventListener('pointercancel', stop);
-
-  MOBILE.addEventListener('change', e => { if (!e.matches) leftPane.style.height = ''; });
-})();
-
 // ═══════════════════════════════════════════════════════════════
 //  PAGE NAV
 // ═══════════════════════════════════════════════════════════════
+const PAGE_TITLES = { appointments:"Appointments", patients:"Patients", acts:"Acts", reminders:"Reminders", reports:"Reports" };
+
 function showPage(pageId){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".nav-link,.drawer-link").forEach(b=>b.classList.remove("active"));
   document.getElementById("page-"+pageId)?.classList.add("active");
   const navKey=pageId.startsWith("patient")?"patients":pageId;
-  document.querySelectorAll(`[data-page="${navKey}"]`).forEach(b=>b.classList.add("active"));
-  closeDrawer();
+  document.querySelectorAll(".nav-link,.tabbar-link").forEach(b=>{
+    const on=b.dataset.page===navKey;
+    b.classList.toggle("active",on);
+    if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+  });
+  const t=document.getElementById("navPageTitle");
+  if(t)t.textContent=PAGE_TITLES[navKey]||"";
+  window.scrollTo({top:0});
 }
 document.querySelectorAll("[data-page]").forEach(btn=>{
   btn.addEventListener("click",()=>{
     const p=btn.dataset.page;showPage(p);
-    if(p==="patients") loadPatients();
+    if(p==="patients"){loadPatients();setPatientsMobileView("list");}   // tapping the tab returns to the list
   });
 });
 
-// ── Drawer ──
-function openDrawer(){document.getElementById("drawer").classList.add("open");document.getElementById("drawerOverlay").style.display="block";requestAnimationFrame(()=>document.getElementById("drawerOverlay").classList.add("open"));}
-function closeDrawer(){document.getElementById("drawer").classList.remove("open");document.getElementById("drawerOverlay").classList.remove("open");setTimeout(()=>document.getElementById("drawerOverlay").style.display="none",250);}
-document.getElementById("hamburger").addEventListener("click",openDrawer);
-document.getElementById("drawerClose").addEventListener("click",closeDrawer);
-document.getElementById("drawerOverlay").addEventListener("click",closeDrawer);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("newApptModal").classList.remove("open");document.getElementById("invoiceModal").classList.remove("open");}});
 
-// ── Phase 6 Sidebar, Drawer Collapse, & Active Page Persistence ──
+// ── Sidebar (desktop): logo toggles, state remembered ──
 document.addEventListener("DOMContentLoaded", () => {
   const brand = document.getElementById("navBrandToggle");
   const DESKTOP = window.matchMedia("(min-width: 861px)");
@@ -77,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     apply(localStorage.getItem("rdSidebarCollapsed") === "1");
     brand.addEventListener("click", () => {
-      if (!DESKTOP.matches) return;               // on phones the logo is just a logo
+      if (!DESKTOP.matches) return;
       const next = !document.body.classList.contains("sidebar-collapsed");
       apply(next);
       localStorage.setItem("rdSidebarCollapsed", next ? "1" : "0");
@@ -91,9 +53,13 @@ document.addEventListener("DOMContentLoaded", () => {
       patLeft.classList.toggle("collapsed");
       patToggle.title = patLeft.classList.contains("collapsed") ? "Expand Patient List" : "Collapse Patient List";
     });
+    const MOBILE = window.matchMedia("(max-width: 860px)");
+    const clear = () => { if (MOBILE.matches) patLeft.classList.remove("collapsed"); };
+    MOBILE.addEventListener("change", clear); clear();
   }
 });
 
+// ── Remember the active page across reloads ──
 if (typeof showPage === "function" && !window.originalShowPagePersistence) {
   window.originalShowPagePersistence = showPage;
   window.showPage = function(pageId) {
@@ -101,7 +67,6 @@ if (typeof showPage === "function" && !window.originalShowPagePersistence) {
     localStorage.setItem("rdActivePage", pageId);
   };
 }
-
 document.addEventListener("DOMContentLoaded", () => {
   const savedPage = localStorage.getItem("rdActivePage");
   if (savedPage && document.getElementById("page-" + savedPage)) {

@@ -178,7 +178,7 @@ document.getElementById("apptContent").addEventListener("click",async function(e
       const data=await res.json();
       if(res.ok&&data.success){
         if(appt)appt.notes=newNotes;
-        if (typeof apptHistoryCache !== "undefined") apptHistoryCache.clear();
+        
         card.querySelector(".edit-area").style.display="none";
         const nd=card.querySelector(".notes-display");nd.style.display="block";
         nd.innerHTML=newNotes?`<div class="appt-notes">${escHtml(newNotes)}</div>`:`<div class="appt-no-notes">No notes</div>`;

@@ -37,21 +37,7 @@ button,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .nav-divider{display:none}
 .logout-btn{margin-top:auto;color:var(--muted);border:1px solid var(--border);border-radius:var(--radius);padding:.65rem;font-size:.82rem;min-height:44px}
 .logout-btn:hover{color:var(--red);border-color:#f2c5c0;background:var(--red-light)}
-.hamburger span{background:var(--blue)}
 
-/* ── Drawer (mobile menu), light to match ── */
-.drawer{background:#fff}
-.drawer.open{box-shadow:-12px 0 40px rgba(16,42,74,.15)}
-.drawer-header{border-bottom:1px solid var(--border)}
-.drawer-header div div:first-child{color:var(--blue)!important}
-.drawer-header div div:last-child{color:var(--teal)!important}
-.drawer-close{color:var(--muted);min-width:44px;min-height:44px}
-.drawer-link{color:var(--text-mid);min-height:48px}
-.drawer-link:hover,.drawer-link.active{background:var(--tint-teal);color:var(--blue)}
-.drawer-footer{border-top:1px solid var(--border)}
-.drawer-logout{background:#fff;color:var(--muted);border-color:var(--border);min-height:48px}
-.drawer-logout:hover{background:var(--red-light);color:var(--red)}
-.drawer-overlay{background:rgba(14,30,46,.45)}
 
 /* ── KPI cards (Upcoming / Today / This week) ── */
 .stats-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;padding:1.5rem 2rem 0;max-width:1080px;margin:0 auto;background:none;border:0}
@@ -92,7 +78,6 @@ button,input,select,textarea{-webkit-tap-highlight-color:transparent}
     padding:0 .9rem;padding-top:env(safe-area-inset-top);box-sizing:content-box;box-shadow:var(--shadow-sm)}
   .nav-brand{padding:0}
   .nav-brand img{width:32px;height:32px}
-  .hamburger{width:44px;height:44px;align-items:center;justify-content:center}
   .stats-bar{gap:.6rem;padding:1rem 1rem 0}
   .stat{padding:.8rem .8rem .8rem .8rem;min-height:84px;align-items:flex-start}
   .stat::before{position:static;transform:none;width:30px;height:30px;border-radius:9px;background-size:17px;margin-bottom:.4rem;box-shadow:0 3px 8px rgba(16,42,74,.14)}
@@ -103,8 +88,6 @@ button,input,select,textarea{-webkit-tap-highlight-color:transparent}
   .controls .btn-primary{flex:1}
   .page-content{padding:.9rem 1rem 2rem}
   .patients-split{height:calc(100vh - 58px)}
-  /* F13: show the drag handle (style.css hides it after its media query) */
-  .split-drag-handle{display:flex;touch-action:none;height:22px}
 }
 @media(max-width:380px){
   .stat-label{letter-spacing:.02em}
@@ -148,20 +131,12 @@ button,input,select,textarea{-webkit-tap-highlight-color:transparent}
   .appt-card-actions .remind-btn,.appt-card-actions .edit-btn{flex:1;min-height:42px}
 }
 
-/* ═══ Phase 3c: drawer icons, patients split fixes, patient detail pane ═══ */
-
-/* Drawer links: icons were unsized SVGs and blew up on phones */
-.drawer-link{display:flex;align-items:center;gap:.8rem;font-size:1rem}
-.drawer-link svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.drawer-link.active svg{stroke:var(--teal)}
 .nav-link.active{border-bottom-color:transparent;box-shadow:none}
 
 /* Desktop 3-column layout must never inherit a dragged mobile height */
 @media(min-width:861px){.patients-left{height:auto!important}}
 @media(max-width:860px){
   .patients-right{min-height:0}
-  .split-drag-handle{height:26px}
-  .split-drag-bar{width:48px;height:5px}
   /* Enable text wrap for procedure fields on small screens */
   .rep-procedures{text-wrap: wrap !important}
 }
@@ -430,6 +405,8 @@ button, input, select, textarea {
 .ph-group span{font-size:.85rem;font-weight:500;color:var(--text-mid)}
 .ph-item.is-past .ph-date{background:var(--surface);color:var(--text-mid)}
 .ph-item.is-past .ph-title{color:var(--text-mid)}
+
+.patient-tab-content[hidden]{display:none}
 
 /* Collapsible Patients Left Panel */
 .patients-left {
