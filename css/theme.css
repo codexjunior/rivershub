@@ -550,3 +550,10 @@ button, input, select, textarea {
   /* the collapse arrow is desktop-only */
   .patients-left .patients-left-toggle { display: none !important; }
 }
+
+@media print{
+  /* print ONLY the invoice area: hide login, app shell, modals, toast */
+  body > *:not(#printInvoiceArea){display:none !important}
+  #printInvoiceArea{display:block !important}
+  html,body{height:auto !important;overflow:visible !important}
+}
