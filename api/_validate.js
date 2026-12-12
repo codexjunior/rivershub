@@ -2,14 +2,7 @@
  * Shared input validation helpers
  */
 
-// Strip any keys not in the allowed list from an object
-function permit(obj, allowed) {
-  const out = {};
-  for (const key of allowed) {
-    if (obj[key] !== undefined) out[key] = obj[key];
-  }
-  return out;
-}
+
 
 // Sanitise a string — trim and cap length
 function sanitiseStr(val, maxLen = 500) {

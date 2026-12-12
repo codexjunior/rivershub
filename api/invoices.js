@@ -5,7 +5,6 @@
  * POST   /api/invoices  { token, password, reference_number, date, invoice_number, ... items:[] }
  * POST   /api/invoices  { token, password, action:"email", to, invoiceHtml, invoiceNumber }
  * PATCH  /api/invoices  { token, password, id, ...fields, items:[] }
- * PUT    /api/invoices  { token, password, id, paid }
  * DELETE /api/invoices  { token, password, id }
  */
 
@@ -179,26 +178,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ success: true, invoice: inv });
   }
 
-  // ── PUT ───────────────────────────────────────────────────────────────────
-  if (req.method === "PUT") {
-    if (!body.id) return res.status(400).json({ error: "id is required" });
 
-    const { data: current, error: fetchErr } = await supabase
-      .from("invoices").select("grand_total").eq("id", body.id).single();
-    if (fetchErr) return res.status(500).json({ error: fetchErr.message });
-
-    const updateFields = { paid: body.paid };
-    if (body.paid) {
-      updateFields.amount_paid      = current.grand_total;
-      updateFields.amount_remaining = 0;
-    }
-
-    const { data, error } = await supabase
-      .from("invoices").update(updateFields).eq("id", body.id).select().single();
-    if (error) return res.status(500).json({ error: error.message });
-    await writeHistory(supabase, body.id, data, null, body.paid ? "Marked paid" : "Marked unpaid");
-    return res.status(200).json({ success: true, invoice: data });
-  }
 
   // ── DELETE ────────────────────────────────────────────────────────────────
   if (req.method === "DELETE") {

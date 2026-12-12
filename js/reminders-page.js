@@ -7,28 +7,6 @@ let smsFilterState = { search: '', filterType: null, currentPage: 1 }; // Curren
 const SMS_PAGE_SIZE = 50;
 
 // Test trigger: manually run a cron job for testing
-async function testSMSTrigger(trigger){
-  const triggerNames={
-    "cron":"Appointment Reminders",
-    "birthday":"Birthday SMS",
-    "holiday":"Holiday Greetings",
-    "review":"Review Reminders",
-    "followup":"Follow-up SMS"
-  };
-  if(!confirm(`Send test ${triggerNames[trigger] || trigger}? This will send real SMS to matching patients.`))return;
-  try{
-    const res=await fetch(`${API_BASE}/api/sms`,{
-      method:"POST",
-      headers:{"Content-Type":"application/json",...authHeader()},
-      body:JSON.stringify({trigger})
-    });
-    const data=await res.json();
-    if(res.ok){
-      showToast(`✅ Sent: ${data.sent}, Skipped: ${data.skipped}, Failed: ${data.failed}`);
-    }else showToast(data.error||"Failed",true);
-  }catch{showToast("Network error",true);}
-}
-
 // Manual SMS send
 async function sendManualSMS(){
   const phone=(document.getElementById("manualSMSPhone")?.value||"").trim();

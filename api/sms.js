@@ -168,15 +168,6 @@ function isWithin7Days(dateStr) {
   return diff >= 0 && diff <= 7;
 }
 
-function get3MonthsAgoDateStr() {
-  const t = new Date();
-  t.setMonth(t.getMonth() - 3);
-  const yyyy = t.getUTCFullYear();
-  const mm = String(t.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(t.getUTCDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
-
 // ── Verify Bearer token ──────────────────────────────────────────────────────
 function verifyBearerToken(req) {
   const authHeader = req.headers.authorization || "";

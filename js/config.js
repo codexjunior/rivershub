@@ -9,10 +9,7 @@ const API_BASE  = "";
 function authHeader() {
   return { "Authorization": `Bearer ${API_TOKEN}|${currentPassword}` };
 }
-// Build auth query string (kept for login check only - before currentPassword is set)
-function authQuery(pw) {
-  return `token=${API_TOKEN}&password=${encodeURIComponent(pw || currentPassword)}`;
-}
+
 const PAGE_SIZE = 10;
 const PATIENT_LIMIT = 20;      // patients per page (API default is 20, max 500)
 let allAppointments = [];

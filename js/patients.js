@@ -103,15 +103,6 @@ function renderPatientAppointmentHistory(list, patientName) {
   return group("Upcoming", upcoming) + group("Past", past);
 }
 
-// Attach debounced search listener after DOM is ready
-document.addEventListener("DOMContentLoaded", () => {
-  const searchInput = document.getElementById("patientSearch");
-  if (searchInput) {
-    searchInput.addEventListener("input", debounce((e) => {
-      loadPatients(1, e.target.value.trim());
-    }, 300));
-  }
-});
 
 function renderPatientList(){
   const search=document.getElementById("patientSearch").value.trim();
@@ -151,7 +142,6 @@ function renderPatientList(){
   document.getElementById("patientListPagination").innerHTML=pgHtml;
 }
 
-const PT_BACK_BTN = "";   // split view needs no back button
 
 // Phones: moves the split so the list or the details get most of the screen
 function setPatientsMobileView(view) {
@@ -166,7 +156,7 @@ async function viewPatient(ref){
     r.classList.toggle("active",(r.getAttribute("onclick")||"").includes(`'${escAttr(ref)}'`));
   });
   const rp=document.getElementById("patientsRight");
-  rp.innerHTML=`<div class="detail-pane">${PT_BACK_BTN}<div class="state-msg" style="padding:2rem 1rem"><p>Loading…</p></div></div>`;
+  rp.innerHTML=`<div class="detail-pane"><div class="state-msg" style="padding:2rem 1rem"><p>Loading…</p></div></div>`;
   try{
     const params=new URLSearchParams({ref});
     const opts={headers:authHeader()};
@@ -184,7 +174,6 @@ async function viewPatient(ref){
 
     rp.innerHTML=`
     <div class="detail-pane">
-      ${PT_BACK_BTN}
       <div class="detail-pane-header">
         <div>
           <div class="detail-pane-name">${escHtml(p.name||p.reference_number)}</div>
@@ -247,7 +236,7 @@ async function viewPatient(ref){
       </div>
     </div>`;
   }catch(err){
-    rp.innerHTML=`<div class="detail-pane">${PT_BACK_BTN}<div class="state-msg" style="padding:2rem 1rem"><div class="icon">⚠️</div><p>Could not load patient details. Please try again.</p></div></div>`;
+    rp.innerHTML=`<div class="detail-pane"><div class="state-msg" style="padding:2rem 1rem"><div class="icon">⚠️</div><p>Could not load patient details. Please try again.</p></div></div>`;
   }
 }
 
@@ -271,7 +260,7 @@ async function openEditPatientPane(patient,refOverride){
   rp.innerHTML=`
   <div class="edit-pane">
     <div class="edit-pane-header">
-      ${viewingPatient?`<button class="btn-ghost btn-sm" onclick="viewPatient('${escAttr(viewingPatient||editingPatient||"")}')">← Cancel</button>`:PT_BACK_BTN}
+      ${viewingPatient?`<button class="btn-ghost btn-sm" onclick="viewPatient('${escAttr(viewingPatient||editingPatient||"")}')">← Cancel</button>`:""}
       <div class="edit-pane-title">${p?"Edit Patient":"New Patient"}</div>
     </div>
     <div class="form-error" id="patientFormError"></div>
