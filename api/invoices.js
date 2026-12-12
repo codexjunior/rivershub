@@ -162,6 +162,13 @@ module.exports = async function handler(req, res) {
     if (!Array.isArray(items) || items.length === 0)
       return res.status(400).json({ error: "items[] is required" });
 
+    const { data: current } = await supabase.from("invoices").select("discount_amount").eq("id", id).single();
+    const neg = ["discount_amount","amount_paid","grand_total","subtotal"].some(k => fields[k] !== undefined && parseFloat(fields[k]) < 0);
+    if (neg || items.some(i => i.qty < 0 || i.unit_price < 0))
+      return res.status(400).json({ error: "Negative amounts are not allowed" });
+    if (current && parseFloat(fields.discount_amount || 0) < parseFloat(current.discount_amount || 0) - 0.005)
+      return res.status(400).json({ error: "A saved discount can't be reduced" });
+
     const { data: inv, error: iErr } = await supabase
       .from("invoices").update(fields).eq("id", id).select().single();
     if (iErr) return res.status(500).json({ error: iErr.message });

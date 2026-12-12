@@ -41,8 +41,8 @@ function invOnActSelect(id){
   invRecalcRow(id);
 }
 function invRecalcRow(id){
-  const qty=parseFloat(document.getElementById(`invqty-${id}`)?.value)||0;
-  const up=parseFloat(document.getElementById(`invup-${id}`)?.value)||0;
+  const qty=Math.max(0,parseFloat(document.getElementById(`invqty-${id}`)?.value)||0);
+  const up=Math.max(0,parseFloat(document.getElementById(`invup-${id}`)?.value)||0);
   const tp=qty*up;
   const tpEl=document.getElementById(`invtp-${id}`);const psEl=document.getElementById(`invps-${id}`);
   if(tpEl)tpEl.textContent=tp.toFixed(2);if(psEl)psEl.textContent=tp.toFixed(2);
@@ -56,13 +56,20 @@ function invUpdateActCount(){
   const tbl=document.querySelector(".im-table");if(tbl)tbl.hidden=c===0;
 }
 
+// Discount can only go up once saved: floor = saved discount, never above the subtotal
+function invEffectiveDiscount(tot){
+  const floor = parseFloat(document.getElementById("invPriorDiscount")?.value) || 0;
+  const typed = Math.max(0, parseFloat(document.getElementById("invDiscountAmt")?.value) || 0);
+  return Math.min(Math.max(typed, floor), tot);
+}
+
 // ── Recalculate totals: reads from visible Amount Paid field, keeps hidden invAmountPaid in sync ──
 function invRecalcTotals(){
   let tot=0;document.querySelectorAll("[id^='invtp-']").forEach(el=>{tot+=parseFloat(el.textContent)||0;});
-  const dAmt=Math.min(parseFloat(document.getElementById("invDiscountAmt")?.value)||0, tot);
+  const dAmt = invEffectiveDiscount(tot);
   const grand=tot-dAmt;
   // User types into invPaymentNow (visible). invPriorPaid holds already-recorded paid amount.
-  const paidNow=parseFloat(document.getElementById("invPaymentNow")?.value)||0;
+  const paidNow = Math.max(0, parseFloat(document.getElementById("invPaymentNow")?.value) || 0);
   const paidPrior=parseFloat(document.getElementById("invPriorPaid")?.value)||0;
   const paid=paidNow+paidPrior;
   document.getElementById("invAmountPaid").value=paid.toFixed(2);   // hidden field used by save/print/email
@@ -82,7 +89,7 @@ function invRecalcTotals(){
 // ── Mark as paid in full: fills visible amount paid field, triggers recalc ──
 function invPayFull(){
   let tot=0;document.querySelectorAll("[id^='invtp-']").forEach(el=>{tot+=parseFloat(el.textContent)||0;});
-  const dAmt=Math.min(parseFloat(document.getElementById("invDiscountAmt")?.value)||0, tot);
+  const dAmt = invEffectiveDiscount(tot);
   const grand=tot-dAmt;
   document.getElementById("invPaymentNow").value=grand.toFixed(2);
   invRecalcTotals();
@@ -122,6 +129,10 @@ function openInvoiceModal(ref, patientName, invoiceNumber, existingInv){
   document.getElementById("invDate").value=existingInv?existingInv.date:new Date().toISOString().split("T")[0];
   document.getElementById("invDiscountAmt").value=existingInv?existingInv.discount_amount||0:0;
 
+  const priorDisc = existingInv ? (parseFloat(existingInv.discount_amount) || 0) : 0;
+  document.getElementById("invPriorDiscount").value = priorDisc.toFixed(2);
+  document.getElementById("invDiscountAmt").min = priorDisc;
+  
   // ── Robustly load amount_paid from existing invoice into invPriorPaid ──
   let loadedPaid = 0;
   if (existingInv) {
@@ -136,6 +147,7 @@ function openInvoiceModal(ref, patientName, invoiceNumber, existingInv){
   // Show already-paid in the "Paid before" row
   document.getElementById("invPaidBefore").textContent=`GHS ${loadedPaid.toFixed(2)}`;
   document.getElementById("invPriorPaid").value=loadedPaid.toFixed(2);
+  document.getElementById("imPriorRow").hidden = !(loadedPaid > 0.005);
   // User-facing amount paid field starts empty (new payment to add); prior paid is tracked separately
   document.getElementById("invPaymentNow").value="0";
 
@@ -205,4 +217,20 @@ document.getElementById("submitInvoice").addEventListener("click",async()=>{
     }else showToast(data.error||"Failed",true);
   }catch{showToast("Network error",true);}
   btn.disabled=false;btn.textContent=editId?"Update Invoice":"Save Invoice";
+});
+// Number fields in the invoice modal: no minus, plus or exponent
+document.getElementById("invoiceModal").addEventListener("keydown", e => {
+  if (e.target.matches("input[type=number]") && ["-", "+", "e", "E"].includes(e.key)) e.preventDefault();
+});
+document.getElementById("invoiceModal").addEventListener("change", e => {
+  const el = e.target;
+  if (!el.matches("input[type=number]")) return;
+  let v = parseFloat(el.value);
+  if (isNaN(v) || v < 0) v = 0;
+  if (el.id === "invDiscountAmt") {
+    const floor = parseFloat(document.getElementById("invPriorDiscount").value) || 0;
+    if (v < floor) { v = floor; showToast(`Discount already saved at GHS ${floor.toFixed(2)} can't be reduced`, true); }
+  }
+  el.value = v;
+  invRecalcTotals();
 });
