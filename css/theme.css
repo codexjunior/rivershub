@@ -557,3 +557,60 @@ button, input, select, textarea {
   #printInvoiceArea{display:block !important}
   html,body{height:auto !important;overflow:visible !important}
 }
+
+/* ═══ Invoice list: table on desktop, cards on phones ═══ */
+.inv-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.inv-table th{padding:.6rem .75rem;text-align:left;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap}
+.inv-table td{padding:.7rem .75rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.inv-table tr:last-child td{border-bottom:0}
+.inv-table th.num,.inv-table td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.inv-table td.num{font-weight:600}
+.inv-date{white-space:nowrap;font-weight:600;color:var(--blue)}
+.inv-no{white-space:nowrap;font-size:.8rem;color:var(--muted)}
+.inv-procs{max-width:220px;font-size:.88rem;line-height:1.45;color:var(--text-mid)}
+.inv-rem-due{color:var(--red)}
+.inv-rem-ok{color:var(--green)}
+
+.inv-acts{display:flex;align-items:center;justify-content:flex-end;gap:.25rem}
+.inv-act{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  min-width:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:var(--radius-sm);
+  background:none;color:var(--text-mid);font-size:.88rem;font-weight:600;line-height:1;white-space:nowrap;
+  transition:background-color .15s,color .15s,border-color .15s,transform .1s}
+.inv-act svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.inv-act:hover{background:var(--surface);color:var(--blue)}
+.inv-act:active{transform:translateY(1px)}
+.inv-act .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.inv-act-pay{padding:0 .8rem 0 .65rem;background:var(--tint-teal);color:#00625F}
+.inv-act-pay:hover{background:#CBEBE8;color:#004E4C}
+
+.inv-act-del{margin-left:.45rem}
+.inv-act-del::before{content:"";position:absolute;left:-.3rem;top:8px;bottom:8px;width:1px;background:var(--border-strong)}
+.inv-act-del:hover{background:var(--red-light);color:var(--red)}
+
+@media(max-width:860px){
+  #invoiceList>div:first-child{overflow:visible}
+  .inv-table,.inv-table tbody{display:block}
+  .inv-table thead{display:none}
+  .inv-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1rem;padding:1rem 0;border-bottom:1px solid var(--border);
+    grid-template-areas:"date status" "procs procs" "total rem" "acts acts"}
+  .inv-table tr:last-child{border-bottom:0}
+  .inv-table td{display:block;padding:0;border:0}
+  .inv-table td.inv-no{display:none}              /* same as the patient ref */
+  td.inv-date{grid-area:date}
+  td.inv-status{grid-area:status;text-align:right}
+  td.inv-procs{grid-area:procs;max-width:none;font-size:.92rem}
+  td.inv-total{grid-area:total}
+  td.inv-rem{grid-area:rem}
+  td.inv-actions{grid-area:acts;margin-top:.2rem}
+  .inv-table td.num{text-align:left}
+  .inv-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+  .inv-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .inv-act{min-height:46px;padding:0 .5rem;border-color:var(--border-strong);background:#fff;font-size:.9rem}
+  .inv-act .lbl{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .inv-act-pay{grid-column:1/-1;background:var(--teal-ink);border-color:var(--teal-ink);color:#fff;font-size:1rem}
+  .inv-act-pay:hover{background:var(--teal-ink-hover);color:#fff}
+  .inv-act-del{margin-left:0;color:var(--red);border-color:#F0C4BE}
+  .inv-act-del::before{display:none}
+}

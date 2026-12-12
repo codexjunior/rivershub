@@ -1,5 +1,7 @@
+const INV_LOGO = "/imgs/logo-512.webp";   // see section 2 for creating this file
+new Image().src = INV_LOGO;               // warms the cache at page load
 // ── Print invoice (clean A4 with PAID stamp + watermark) ───────
-function invPrint(){
+async function invPrint(){
   const pName=document.getElementById("invPatientName").value;
   const invNum=document.getElementById("invNumber").value||"-";
   // const invCode=document.getElementById("invCode").value||"";
@@ -27,7 +29,7 @@ function invPrint(){
   const watermark=`
     <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
       width:380pt;height:380pt;z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
-      <img src="/imgs/rivers_dental_logo.png"
+      <img src="${INV_LOGO}"
         style="width:100%;height:100%;object-fit:contain;opacity:0.18;" alt="">
     </div>`;
 
@@ -80,5 +82,11 @@ function invPrint(){
       <span>Thank you for choosing Rivers Dental Clinic</span>
     </div>
   </div>`;
-  setTimeout(() => { window.print(); }, 100);
+  const area = document.getElementById("printInvoiceArea");
+  const imgs = [...area.querySelectorAll("img")];
+  await Promise.race([
+    Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))),
+    new Promise(r => setTimeout(r, 1500)),   // never wait more than 1.5s
+  ]);
+  window.print();
 }

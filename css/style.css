@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap");
 
 /* ═══════════════════════════════════════════════════════════════
    RiversHub UI (Phase 3). CSS only: markup and JS are untouched.
@@ -39,7 +38,7 @@
   --radius-lg:8px;
   --nav-h:56px;
   --ease:cubic-bezier(.16,1,.3,1);
-  --font:"Source Sans 3","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 
 /* ── Base ─────────────────────────────────────────────────────── */

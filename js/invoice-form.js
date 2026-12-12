@@ -146,6 +146,8 @@ function openInvoiceModal(ref, patientName, invoiceNumber, existingInv){
   document.getElementById("submitInvoice").textContent=existingInv?"Update Invoice":"Save Invoice";
   document.getElementById("imTitle").textContent=existingInv?"Edit invoice":"New invoice";
   invUpdateHeader();invRecalcTotals();invUpdateActCount();
+  const pf=document.getElementById("imPayFull");
+  if(pf){pf.classList.remove("paid");pf.querySelector(".check-icon-outline")?.style.removeProperty("display");pf.querySelector(".check-icon-filled")?.style.setProperty("display","none");}
   document.getElementById("invoiceModal").classList.add("open");
 }
 

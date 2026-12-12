@@ -1,35 +1,34 @@
 // ═══════════════════════════════════════════════════════════════
 //  INVOICE TABLE RENDER
 // ═══════════════════════════════════════════════════════════════
+const INV_ICON = {
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  history:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></svg>'
+};
+
 function renderInvoiceList(invoices,total,unpaid){
   if(invoices.length===0)return`<div style="padding:1.25rem;font-size:0.84rem;color:#b0bec8;font-style:italic">No invoices yet.</div>`;
-  let html=`<div style="overflow-x:auto"><table class="inv-list-table"><thead><tr><th>Date</th><th>No.</th><th>Procedures</th><th>Total</th><th>Remaining</th><th>Status</th><th></th></tr></thead><tbody>`;
+  let html=`<div style="overflow-x:auto"><table class="inv-table"><thead><tr><th>Date</th><th>No.</th><th>Procedures</th><th class="num">Total</th><th class="num">Remaining</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>`;
   invoices.forEach(inv=>{
     const procs=inv.invoice_items&&inv.invoice_items.length>0?inv.invoice_items.map(i=>escHtml(i.procedure)).join(", "):escHtml(inv.procedure||"-");
     const remaining=parseFloat(inv.amount_remaining||0);
-    const isPaid = inv.paid;
-    const actionBtn=isPaid
-      ? `<svg title ="Mark as paid" class="check-icon-filled" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style=""><path fill="var(--teal-ink)" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"></path></svg>`
-      : `<button title ="Paid" class="inv-action-btn toggle" onclick="markInvoiceFullyPaid('${inv.id}')" aria-label="Mark as paid">
-          <svg title ="Paid" class="check-icon-outline" viewBox="0 2 24 24" width="21" height="21" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-        </button>`;
+    const id=escAttr(inv.id);
+    const payBtn=inv.paid?"":`<button type="button" class="inv-act inv-act-pay" onclick="markInvoiceFullyPaid('${id}')">${INV_ICON.check}<span>Mark paid</span></button>`;
     html+=`<tr>
-      <td style="white-space:nowrap">${escHtml(inv.date)}</td>
-      <td style="white-space:nowrap;font-size:0.75rem;color:var(--muted)">${escHtml(inv.invoice_number||"-")}</td>
-      <td style="max-width:200px;white-space:normal;font-size:0.79rem;line-height:1.5">${procs}</td>
-      <td style="white-space:nowrap;font-weight:600">GHS ${parseFloat(inv.grand_total||inv.amount||0).toFixed(2)}</td>
-      <td style="white-space:nowrap;font-weight:600;color:${remaining>0.005?"var(--red)":"var(--green)"}">GHS ${remaining.toFixed(2)}</td>
-      <td><span class="paid-badge ${inv.paid?"paid":"unpaid"}">${inv.paid?"Paid":"Unpaid"}</span></td>
-      <td>
-        <div class="inv-actions-cell">
-          ${actionBtn}
-          <button title ="Edit" class="inv-action-btn edit" onclick="editInvoice('${inv.id}')" aria-label="Edit invoice">
-          <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path fill="#444" d="M16 4c0 0 0-1-1-2s-1.9-1-1.9-1l-1.1 1.1v-2.1h-12v16h12v-8l4-4zM6.3 11.4l-0.6-0.6 0.3-1.1 1.5 1.5-1.2 0.2zM7.2 9.5l-0.6-0.6 5.2-5.2c0.2 0.1 0.4 0.3 0.6 0.5zM14.1 2.5l-0.9 1c-0.2-0.2-0.4-0.3-0.6-0.5l0.9-0.9c0.1 0.1 0.3 0.2 0.6 0.4zM11 15h-10v-14h10v2.1l-5.9 5.9-1.1 4.1 4.1-1.1 2.9-3v6z"></path></svg>
-            </button>
-          <button title ="View History" class="inv-action-btn history" onclick="viewInvoiceHistory('${inv.id}','${escAttr(inv.invoice_number||inv.date)}')" aria-label="View history">
-            <svg width="19" height="19" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.5 7.5H7C7 7.63261 7.05268 7.75979 7.14645 7.85355L7.5 7.5ZM7.5 14C3.91015 14 1 11.0899 1 7.5H0C0 11.6421 3.35786 15 7.5 15V14ZM14 7.5C14 11.0899 11.0899 14 7.5 14V15C11.6421 15 15 11.6421 15 7.5H14ZM7.5 1C11.0899 1 14 3.91015 14 7.5H15C15 3.35786 11.6421 0 7.5 0V1ZM7.5 0C3.35786 0 0 3.35786 0 7.5H1C1 3.91015 3.91015 1 7.5 1V0ZM7 3V7.5H8V3H7ZM7.14645 7.85355L10.1464 10.8536L10.8536 10.1464L7.85355 7.14645L7.14645 7.85355Z"/></svg>
-          </button>
-          <button title="Delete" class="inv-action-btn delete" onclick="deleteInvoice('${inv.id}')" aria-label="Delete invoice"><svg width="19" height="19" viewBox="2 2 23 22"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"></path></svg></button>
+      <td class="inv-date">${escHtml(inv.date)}</td>
+      <td class="inv-no">${escHtml(inv.invoice_number||"-")}</td>
+      <td class="inv-procs">${procs}</td>
+      <td class="num inv-total" data-label="Total">GHS ${parseFloat(inv.grand_total||inv.amount||0).toFixed(2)}</td>
+      <td class="num inv-rem ${remaining>0.005?"inv-rem-due":"inv-rem-ok"}" data-label="Remaining">GHS ${remaining.toFixed(2)}</td>
+      <td class="inv-status"><span class="paid-badge ${inv.paid?"paid":"unpaid"}">${inv.paid?"Paid":"Unpaid"}</span></td>
+      <td class="inv-actions">
+        <div class="inv-acts">
+          ${payBtn}
+          <button type="button" class="inv-act" title="Edit invoice" aria-label="Edit invoice" onclick="editInvoice('${id}')">${INV_ICON.edit}<span class="lbl">Edit</span></button>
+          <button type="button" class="inv-act" title="View history" aria-label="View history" onclick="viewInvoiceHistory('${id}','${escAttr(inv.invoice_number||inv.date)}')">${INV_ICON.history}<span class="lbl">History</span></button>
+          <button type="button" class="inv-act inv-act-del" title="Delete invoice" aria-label="Delete invoice" onclick="deleteInvoice('${id}')">${INV_ICON.trash}<span class="lbl">Delete</span></button>
         </div>
       </td>
     </tr>`;
@@ -41,7 +40,6 @@ function renderInvoiceList(invoices,total,unpaid){
     </div>`;
   return html;
 }
-
 // View invoice history: shows a timeline of all changes to this invoice (creation, edits, payment updates) with snapshots of amounts and notes at each change.
 async function viewInvoiceHistory(invoiceId, invoiceLabel){
   // Build and open a simple overlay showing the history entries
