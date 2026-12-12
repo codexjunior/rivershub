@@ -73,4 +73,4 @@ function validatePatient(body, isUpdate = false) {
 
   return { valid: errors.length === 0, errors, cleaned };
 }
-module.exports = { permit, sanitiseStr, validatePatient };
+module.exports = { sanitiseStr, validatePatient };
