@@ -446,3 +446,10 @@ button, input, select, textarea {
   transform: rotate(180deg);
   right: 11px;
 }
+
+
+/* phone-only / legacy nav pieces: hidden by default */
+.nav-page-title,
+.hamburger,
+.drawer-overlay,
+.drawer-head { display: none; }
