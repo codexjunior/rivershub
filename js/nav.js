@@ -62,3 +62,43 @@ document.getElementById("hamburger").addEventListener("click",openDrawer);
 document.getElementById("drawerClose").addEventListener("click",closeDrawer);
 document.getElementById("drawerOverlay").addEventListener("click",closeDrawer);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("newApptModal").classList.remove("open");document.getElementById("invoiceModal").classList.remove("open");}});
+
+// ── Phase 6 Sidebar, Drawer Collapse, & Active Page Persistence ──
+document.addEventListener("DOMContentLoaded", () => {
+  const sidebarBtn = document.getElementById("sidebarCollapseBtn");
+  if (sidebarBtn) {
+    sidebarBtn.addEventListener("click", () => {
+      document.body.classList.toggle("sidebar-collapsed");
+      const isCollapsed = document.body.classList.contains("sidebar-collapsed");
+      sidebarBtn.title = isCollapsed ? "Expand Sidebar" : "Collapse Sidebar";
+    });
+  }
+
+  const patToggle = document.getElementById("patientsToggleBtn");
+  const patLeft = document.getElementById("patientsLeft");
+  if (patToggle && patLeft) {
+    patToggle.addEventListener("click", () => {
+      patLeft.classList.toggle("collapsed");
+      patToggle.title = patLeft.classList.contains("collapsed") ? "Expand Patient List" : "Collapse Patient List";
+    });
+  }
+});
+
+if (typeof showPage === "function" && !window.originalShowPagePersistence) {
+  window.originalShowPagePersistence = showPage;
+  window.showPage = function(pageId) {
+    window.originalShowPagePersistence(pageId);
+    localStorage.setItem("rdActivePage", pageId);
+  };
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const savedPage = localStorage.getItem("rdActivePage");
+  if (savedPage && document.getElementById("page-" + savedPage)) {
+    setTimeout(() => {
+      showPage(savedPage);
+      if (savedPage === "patients" && typeof loadPatients === "function") loadPatients();
+      else if (savedPage === "acts" && typeof renderActsList === "function") renderActsList();
+    }, 50);
+  }
+});

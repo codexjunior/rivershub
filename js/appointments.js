@@ -71,6 +71,61 @@ document.getElementById("newApptBtn").addEventListener("click",()=>{
 document.getElementById("closeNewAppt").addEventListener("click",()=>newApptModal.classList.remove("open"));
 newApptModal.addEventListener("click",e=>{if(e.target===newApptModal)newApptModal.classList.remove("open");});
 
+// Patient Autocomplete in New Appointment Modal
+document.addEventListener("DOMContentLoaded", () => {
+  const apptNameInput = document.getElementById("apptName");
+  if (apptNameInput) {
+    let dropdown = document.createElement("div");
+    dropdown.className = "patient-autocomplete-dropdown";
+    dropdown.style.display = "none";
+    apptNameInput.parentNode.style.position = "relative";
+    apptNameInput.parentNode.appendChild(dropdown);
+
+    apptNameInput.addEventListener("input", debounce(async (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (q.length < 1) {
+        dropdown.style.display = "none";
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/patients?search=${encodeURIComponent(q)}&limit=8`, { headers: authHeader() });
+        const data = await res.json();
+        const matches = data.patients || [];
+        if (matches.length === 0) {
+          dropdown.style.display = "none";
+          return;
+        }
+        dropdown.innerHTML = matches.map(p => `
+          <div class="patient-auto-item" data-name="${escAttr(p.name)}" data-phone="${escAttr(p.phone||'')}" data-email="${escAttr(p.email||'')}">
+            <div class="patient-auto-name">${escHtml(p.name)} (${escHtml(p.reference_number)})</div>
+            <div class="patient-auto-sub">${escHtml([p.phone, p.email].filter(Boolean).join(" · ") || "No contact info")}</div>
+          </div>
+        `).join("");
+        dropdown.style.display = "block";
+      } catch {
+        dropdown.style.display = "none";
+      }
+    }, 250));
+
+    dropdown.addEventListener("click", (e) => {
+      const item = e.target.closest(".patient-auto-item");
+      if (!item) return;
+      apptNameInput.value = item.dataset.name;
+      const phoneInput = document.getElementById("apptPhone");
+      const emailInput = document.getElementById("apptEmail");
+      if (phoneInput && item.dataset.phone) phoneInput.value = item.dataset.phone;
+      if (emailInput && item.dataset.email) emailInput.value = item.dataset.email;
+      dropdown.style.display = "none";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!apptNameInput.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = "none";
+      }
+    });
+  }
+});
+
 document.getElementById("submitNewAppt").addEventListener("click",async()=>{
   const name=document.getElementById("apptName").value.trim();
   const phone=document.getElementById("apptPhone").value.trim();

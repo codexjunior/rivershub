@@ -13,6 +13,47 @@ async function loadPatients(page=1,search=""){
   }
 }
 
+// ── Patient Detail Tabs & Appointment History helpers ────────────
+function switchPatientTab(tabName) {
+  document.querySelectorAll(".patient-tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".patient-tab-content").forEach(c => c.style.display = "none");
+
+  const btn = document.getElementById(`tabBtn-${tabName}`);
+  const content = document.getElementById(`tabContent-${tabName}`);
+  if (btn) btn.classList.add("active");
+  if (content) content.style.display = "block";
+}
+
+function renderPatientAppointmentHistory(patientName, patientRef) {
+  const qName = (patientName || "").toLowerCase().trim();
+  const qRef = (patientRef || "").toLowerCase().trim();
+
+  const matched = (typeof allAppointments !== "undefined" ? allAppointments : []).filter(a => {
+    const t = (a.title || "").toLowerCase();
+    const p = (a.patient || "").toLowerCase();
+    return (qName && (t.includes(qName) || p.includes(qName))) || (qRef && (t.includes(qRef) || p.includes(qRef)));
+  });
+
+  if (matched.length === 0) {
+    return `<div class="state-msg" style="padding:2rem"><div class="icon">📅</div><p style="font-size:0.85rem">No appointments found for this patient in calendar cache.</p></div>`;
+  }
+
+  let html = `<div style="display:flex;flex-direction:column;gap:0.75rem">`;
+  matched.forEach(a => {
+    const isToday = a.dateRaw.startsWith(typeof getAccraToday === "function" ? getAccraToday() : "");
+    html += `<div class="appt-card" style="margin:0">
+      <div class="appt-top">
+        <span class="appt-time${isToday?" today-time":""}">${escHtml(a.date)} at ${escHtml(a.time)}</span>
+        <div><div class="appt-title">${escHtml(a.title)}</div>${a.isWebBooking?`<span class="source-badge web">Website</span>`:`<span class="source-badge manual">Manual</span>`}</div>
+      </div>
+      ${a.service?`<div style="font-size:0.82rem;color:var(--teal-ink);font-weight:600">Service: ${escHtml(a.service)}</div>`:""}
+      ${a.notes?`<div class="appt-notes">${escHtml(a.notes)}</div>`:""}
+    </div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
 // Attach debounced search listener after DOM is ready
 document.addEventListener("DOMContentLoaded", () => {
   const searchInput = document.getElementById("patientSearch");
@@ -101,6 +142,13 @@ async function viewPatient(ref){
         </div>
       </div>
 
+      <div class="patient-tabs-nav">
+        <button class="patient-tab-btn active" id="tabBtn-details" onclick="switchPatientTab('details')">Details</button>
+        <button class="patient-tab-btn" id="tabBtn-history" onclick="switchPatientTab('history')">Appointment History</button>
+        <button class="patient-tab-btn" id="tabBtn-invoices" onclick="switchPatientTab('invoices')">Invoices</button>
+      </div>
+
+      <div class="patient-tab-content" id="tabContent-details">
       <div class="info-card">
         <div class="info-card-header"><span class="info-card-title">Basic Information</span></div>
         <div class="info-card-body">
@@ -126,7 +174,18 @@ async function viewPatient(ref){
           ${p.notes?`<div class="info-notes-box">${escHtml(p.notes)}</div>`:""}
         </div>
       </div>
+      </div>
 
+      <div class="patient-tab-content" id="tabContent-history" style="display:none">
+        <div class="info-card">
+          <div class="info-card-header"><span class="info-card-title">Appointment History</span></div>
+          <div style="padding:1rem" id="patientApptHistoryBody">
+            ${renderPatientAppointmentHistory(p.name, p.reference_number)}
+          </div>
+        </div>
+      </div>
+
+      <div class="patient-tab-content" id="tabContent-invoices" style="display:none">
       <div class="info-card">
         <div class="info-card-header">
           <span class="info-card-title">Invoices</span>
@@ -135,6 +194,7 @@ async function viewPatient(ref){
         <div id="invoiceList">
           ${renderInvoiceList(iData.invoices||[],iData.total||0,iData.unpaid||0)}
         </div>
+      </div>
       </div>
       
       <div class="info-card">
