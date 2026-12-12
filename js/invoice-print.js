@@ -1,4 +1,4 @@
-const INV_LOGO = "/imgs/logo-512.webp";   // see section 2 for creating this file
+const INV_LOGO = "/imgs/rivers_dental_logo_512.webp";   // see section 2 for creating this file
 new Image().src = INV_LOGO;               // warms the cache at page load
 // ── Print invoice (clean A4 with PAID stamp + watermark) ───────
 async function invPrint(){
