@@ -151,14 +151,13 @@ function renderPatientList(){
   document.getElementById("patientListPagination").innerHTML=pgHtml;
 }
 
-const PT_BACK_BTN = `<button type="button" class="pt-back" onclick="setPatientsMobileView('list')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Patients</button>`;
+const PT_BACK_BTN = "";   // split view needs no back button
 
-// Phones: the patient list and the patient detail are two separate screens
+// Phones: moves the split so the list or the details get most of the screen
 function setPatientsMobileView(view) {
-  const split = document.querySelector(".patients-split");
-  if (split) split.classList.toggle("show-detail", view === "detail");
-  if (view === "detail") { const r = document.getElementById("patientsRight"); if (r) r.scrollTop = 0; }
+  if (window.snapPatientsSplit) window.snapPatientsSplit(view === "detail" ? "detail" : "list");
 }
+
 // ── View patient (right pane) ──────────────────────────────────
 async function viewPatient(ref){
   viewingPatient=ref;

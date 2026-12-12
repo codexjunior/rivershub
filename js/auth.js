@@ -32,4 +32,3 @@ function doLogout(){
   document.getElementById("loginScreen").style.display="flex";
 }
 document.getElementById("logoutBtn").addEventListener("click",doLogout);
-document.getElementById("mobileLogout").addEventListener("click",doLogout);
