@@ -403,8 +403,11 @@
           <div class="im-line"><dt>Subtotal</dt><dd id="invTotMedActs">GHS 0.00</dd></div>
           <div class="im-line">
             <dt><label for="invDiscountAmt">Discount</label></dt>
-            <dd><span class="im-money"><span>GHS</span><input type="number" id="invDiscountAmt" value="0" min="0" step="0.01" inputmode="decimal" oninput="invRecalcTotals()"></span></dd>
-          </div>
+            <dd class="im-disc">
+              <span class="im-money"><span>GHS</span><input type="number" id="invDiscountAmt" value="0" min="0" step="0.01" inputmode="decimal" oninput="invDiscInput('amt')"></span>
+              <span class="im-money im-pct"><input type="number" placeholder="%" id="invDiscountPct" value="0" min="0" max="100" step="0.01" inputmode="decimal" oninput="invDiscInput('pct')"></span>
+            </dd>         
+           </div>
         </dl>
 
         <div class="im-total"><span>Total</span><strong id="invTotGrand">GHS 0.00</strong></div>

@@ -63,11 +63,10 @@ function invEffectiveDiscount(tot){
 
 let invDiscMode = "amt";   // which field the user typed in last
 function invDiscInput(mode){ invDiscMode = mode; invRecalcTotals(); }
-// ── Recalculate totals: reads from visible Amount Paid field, keeps hidden invAmountPaid in sync ──
+
 function invRecalcTotals(){
   let tot=0;document.querySelectorAll("[id^='invtp-']").forEach(el=>{tot+=parseFloat(el.textContent)||0;});
   const amtEl = document.getElementById("invDiscountAmt");
-
   const pctEl = document.getElementById("invDiscountPct");
   if (invDiscMode === "pct") {
     const pct = Math.min(100, Math.max(0, parseFloat(pctEl.value) || 0));
@@ -75,18 +74,17 @@ function invRecalcTotals(){
   } else {
     const amt = Math.max(0, parseFloat(amtEl.value) || 0);
     if (document.activeElement !== pctEl) pctEl.value = tot > 0 ? Math.min(100, amt / tot * 100).toFixed(2) : "0";
+  }
 
   const dAmt = invEffectiveDiscount(tot);
   const grand=tot-dAmt;
-  // User types into invPaymentNow (visible). invPriorPaid holds already-recorded paid amount.
   const paidNow = Math.max(0, parseFloat(document.getElementById("invPaymentNow")?.value) || 0);
   const paidPrior=parseFloat(document.getElementById("invPriorPaid")?.value)||0;
   const paid=paidNow+paidPrior;
-  document.getElementById("invAmountPaid").value=paid.toFixed(2);   // hidden field used by save/print/email
+  document.getElementById("invAmountPaid").value=paid.toFixed(2);
   const rem=grand-paid;
   document.getElementById("invTotMedActs").textContent=`GHS ${tot.toFixed(2)}`;
   document.getElementById("invTotGrand").textContent=`GHS ${grand.toFixed(2)}`;
-  // state: empty (nothing billed) | due | paid | over. Label and colour both change, so state never relies on colour alone.
   let state="due",label="Balance due",shown=rem;
   if(grand<=0.005)      {state="empty";label="Balance";shown=0;}
   else if(rem<-0.005)   {state="over";label="Overpaid by";shown=-rem;}
@@ -94,7 +92,9 @@ function invRecalcTotals(){
   document.getElementById("invRemaining").textContent=`GHS ${shown.toFixed(2)}`;
   document.getElementById("invBalanceLabel").textContent=label;
   document.getElementById("imBalance").dataset.state=state;
-}}
+}
+
+
 // ── Mark as paid in full: fills visible amount paid field, triggers recalc ──
 function invPayFull(){
   let tot=0;document.querySelectorAll("[id^='invtp-']").forEach(el=>{tot+=parseFloat(el.textContent)||0;});
@@ -137,7 +137,6 @@ function openInvoiceModal(ref, patientName, invoiceNumber, existingInv){
   if(codeDisplay){codeDisplay.textContent=`#${invCode}`;}
   document.getElementById("invDate").value=existingInv?existingInv.date:new Date().toISOString().split("T")[0];
   document.getElementById("invDiscountAmt").value=existingInv?existingInv.discount_amount||0:0;
-  document.getElementById("invDiscountPct").value=existingInv?existingInv.discount_percentage||0:0;
   invDiscMode = "amt";
 
   // ── Robustly load amount_paid from existing invoice into invPriorPaid ──
