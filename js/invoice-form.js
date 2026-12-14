@@ -56,16 +56,26 @@ function invUpdateActCount(){
   const tbl=document.querySelector(".im-table");if(tbl)tbl.hidden=c===0;
 }
 
-// Discount can only go up once saved: floor = saved discount, never above the subtotal
 function invEffectiveDiscount(tot){
-  const floor = parseFloat(document.getElementById("invPriorDiscount")?.value) || 0;
   const typed = Math.max(0, parseFloat(document.getElementById("invDiscountAmt")?.value) || 0);
-  return Math.min(Math.max(typed, floor), tot);
+  return Math.min(typed, tot);
 }
 
+let invDiscMode = "amt";   // which field the user typed in last
+function invDiscInput(mode){ invDiscMode = mode; invRecalcTotals(); }
 // ── Recalculate totals: reads from visible Amount Paid field, keeps hidden invAmountPaid in sync ──
 function invRecalcTotals(){
   let tot=0;document.querySelectorAll("[id^='invtp-']").forEach(el=>{tot+=parseFloat(el.textContent)||0;});
+  const amtEl = document.getElementById("invDiscountAmt");
+
+  const pctEl = document.getElementById("invDiscountPct");
+  if (invDiscMode === "pct") {
+    const pct = Math.min(100, Math.max(0, parseFloat(pctEl.value) || 0));
+    if (document.activeElement !== amtEl) amtEl.value = (Math.round(tot * pct) / 100).toFixed(2);
+  } else {
+    const amt = Math.max(0, parseFloat(amtEl.value) || 0);
+    if (document.activeElement !== pctEl) pctEl.value = tot > 0 ? Math.min(100, amt / tot * 100).toFixed(2) : "0";
+
   const dAmt = invEffectiveDiscount(tot);
   const grand=tot-dAmt;
   // User types into invPaymentNow (visible). invPriorPaid holds already-recorded paid amount.
@@ -84,8 +94,7 @@ function invRecalcTotals(){
   document.getElementById("invRemaining").textContent=`GHS ${shown.toFixed(2)}`;
   document.getElementById("invBalanceLabel").textContent=label;
   document.getElementById("imBalance").dataset.state=state;
-}
-
+}}
 // ── Mark as paid in full: fills visible amount paid field, triggers recalc ──
 function invPayFull(){
   let tot=0;document.querySelectorAll("[id^='invtp-']").forEach(el=>{tot+=parseFloat(el.textContent)||0;});
@@ -128,11 +137,9 @@ function openInvoiceModal(ref, patientName, invoiceNumber, existingInv){
   if(codeDisplay){codeDisplay.textContent=`#${invCode}`;}
   document.getElementById("invDate").value=existingInv?existingInv.date:new Date().toISOString().split("T")[0];
   document.getElementById("invDiscountAmt").value=existingInv?existingInv.discount_amount||0:0;
+  document.getElementById("invDiscountPct").value=existingInv?existingInv.discount_percentage||0:0;
+  invDiscMode = "amt";
 
-  const priorDisc = existingInv ? (parseFloat(existingInv.discount_amount) || 0) : 0;
-  document.getElementById("invPriorDiscount").value = priorDisc.toFixed(2);
-  document.getElementById("invDiscountAmt").min = priorDisc;
-  
   // ── Robustly load amount_paid from existing invoice into invPriorPaid ──
   let loadedPaid = 0;
   if (existingInv) {
@@ -227,10 +234,7 @@ document.getElementById("invoiceModal").addEventListener("change", e => {
   if (!el.matches("input[type=number]")) return;
   let v = parseFloat(el.value);
   if (isNaN(v) || v < 0) v = 0;
-  if (el.id === "invDiscountAmt") {
-    const floor = parseFloat(document.getElementById("invPriorDiscount").value) || 0;
-    if (v < floor) { v = floor; showToast(`Discount already saved at GHS ${floor.toFixed(2)} can't be reduced`, true); }
-  }
+  if (el.id === "invDiscountPct" && v > 100) v = 100;
   el.value = v;
   invRecalcTotals();
 });

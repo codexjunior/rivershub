@@ -75,6 +75,9 @@
 .im-money:focus-within{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:-1px}
 .im-money>span{font-size:.85rem;font-weight:600;color:var(--muted)}
 .im-money input{flex:1;min-width:0;width:100%;padding:0;border:0;outline:0 !important;background:none;text-align:right;font-size:1rem;font-weight:600;color:var(--text)}
+.im-disc{display:flex;gap:.4rem;justify-content:flex-end}
+.im-disc .im-money{width:7rem}
+.im-disc .im-pct{width:4.75rem}
 
 .im-total{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:1rem 0;border-top:1px solid var(--border-strong);border-bottom:1px solid var(--border-strong)}
 .im-total span{font-size:1.05rem;font-weight:700;color:var(--blue)}
