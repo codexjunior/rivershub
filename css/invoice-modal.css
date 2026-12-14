@@ -111,7 +111,7 @@
 }
 
 @media(max-width:640px){
-  .im-meta .im-date{width:stretch}
+  .im-meta .im-date{width:fit-content}
   .im-date-long{padding-bottom:0}
   .im-meta{margin-bottom:1.4rem}
 
@@ -126,7 +126,7 @@
   .im-table td.im-c-x{position:absolute;top:.55rem;right:.35rem}
   .im-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:.2rem;font-size:.8rem;font-weight:500;color:var(--muted);white-space:nowrap}
   .im-table select,.im-table input{min-height:46px;font-size:1rem}
-  .im-amount{padding:.7rem 0 0;font-size:1.05rem}
+  .im-amount{padding:.7rem 0 0;font-size:1.05rem; text-align:center}
   .im-remove{width:44px;height:44px}
   .im-money input{font-size:1rem}
   .im-money{width:9.5rem;min-height:46px}
