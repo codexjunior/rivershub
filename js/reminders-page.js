@@ -62,9 +62,9 @@ function renderSMSPreferencesTable(){
 
   // Apply opted-in/out filter
   if(smsFilterState.filterType==='opted-out'){
-    filtered=filtered.filter(p=>p.sms_optout_birthday||p.sms_optout_holiday||p.sms_optout_review||p.sms_optout_followup);
+    filtered=filtered.filter(p=>p.sms_reminder_birthday||p.sms_reminder_holiday||p.sms_reminder_review||p.sms_reminder_followup);
   }else if(smsFilterState.filterType==='opted-in'){
-    filtered=filtered.filter(p=>!p.sms_optout_birthday&&!p.sms_optout_holiday&&!p.sms_optout_review&&!p.sms_optout_followup);
+    filtered=filtered.filter(p=>!p.sms_reminder_birthday&&!p.sms_reminder_holiday&&!p.sms_reminder_review&&!p.sms_reminder_followup);
   }
 
   // Pagination
@@ -86,10 +86,10 @@ function renderSMSPreferencesTable(){
     </tr></thead><tbody>`;
 
   pageData.forEach(p=>{
-    const birth = p.sms_optout_birthday ? 'checked' : '';
-    const hol = p.sms_optout_holiday ? 'checked' : '';
-    const rev = p.sms_optout_review ? 'checked' : '';
-    const fup = p.sms_optout_followup ? 'checked' : '';
+    const birth = p.sms_reminder_birthday ? 'checked' : '';
+    const hol = p.sms_reminder_holiday ? 'checked' : '';
+    const rev = p.sms_reminder_review ? 'checked' : '';
+    const fup = p.sms_reminder_followup ? 'checked' : '';
     html+=`<tr style="border-bottom:1px solid var(--border)">
       <td style="padding:0.45rem 0.85rem"><strong>${escHtml(p.name)}</strong><br><span style="font-size:0.7rem;color:var(--muted)">${escHtml(p.reference_number)}</span></td>
       <td style="padding:0.45rem 0.85rem;text-align:center">
@@ -168,8 +168,8 @@ function updateSMSFilterButtonStyles(){
 
 // Bulk update all displayed SMS preferences
 async function bulkSMSOptOut(isOptedOut){
-  const actionName = isOptedOut ? 'opt in' : 'opt out';
-  if(!confirm(`Are you sure you want to ${actionName} all currently filtered patients for all SMS types?`))return;
+  const actionName = isOptedOut ? 'CHECK' : 'UNCHECK';
+  if(!confirm(`${actionName} all SMS boxes for all currently filtered patients?`))return;
 
   const progressBar = document.getElementById("smsProgressBar");
   if(progressBar){
@@ -184,17 +184,17 @@ async function bulkSMSOptOut(isOptedOut){
       filtered=filtered.filter(p=>p.name.toLowerCase().includes(search)||p.reference_number.toLowerCase().includes(search));
     }
     if(smsFilterState.filterType==='opted-out'){
-      filtered=filtered.filter(p=>p.sms_optout_birthday||p.sms_optout_holiday||p.sms_optout_review||p.sms_optout_followup);
+      filtered=filtered.filter(p=>p.sms_reminder_birthday||p.sms_reminder_holiday||p.sms_reminder_review||p.sms_reminder_followup);
     }else if(smsFilterState.filterType==='opted-in'){
-      filtered=filtered.filter(p=>!p.sms_optout_birthday&&!p.sms_optout_holiday&&!p.sms_optout_review&&!p.sms_optout_followup);
+      filtered=filtered.filter(p=>!p.sms_reminder_birthday&&!p.sms_reminder_holiday&&!p.sms_reminder_review&&!p.sms_reminder_followup);
     }
 
     // Only update patients who don't already match the target state
     filtered = filtered.filter(p => {
-      const b = p.sms_optout_birthday === isOptedOut;
-      const h = p.sms_optout_holiday === isOptedOut;
-      const r = p.sms_optout_review === isOptedOut;
-      const f = p.sms_optout_followup === isOptedOut;
+      const b = p.sms_reminder_birthday === isOptedOut;
+      const h = p.sms_reminder_holiday === isOptedOut;
+      const r = p.sms_reminder_review === isOptedOut;
+      const f = p.sms_reminder_followup === isOptedOut;
       return !(b && h && r && f);
     });
 
@@ -205,10 +205,10 @@ async function bulkSMSOptOut(isOptedOut){
     }
 
     filtered.forEach(p => {
-      p.sms_optout_birthday = isOptedOut;
-      p.sms_optout_holiday = isOptedOut;
-      p.sms_optout_review = isOptedOut;
-      p.sms_optout_followup = isOptedOut;
+      p.sms_reminder_birthday = isOptedOut;
+      p.sms_reminder_holiday = isOptedOut;
+      p.sms_reminder_review = isOptedOut;
+      p.sms_reminder_followup = isOptedOut;
     });
 
     const references = [...new Set(filtered.map(p => p.reference_number).filter(Boolean))];
@@ -226,10 +226,10 @@ async function bulkSMSOptOut(isOptedOut){
         body:JSON.stringify({
           bulk: true,
           references: batchRefs,
-          sms_optout_birthday: isOptedOut,
-          sms_optout_holiday: isOptedOut,
-          sms_optout_review: isOptedOut,
-          sms_optout_followup: isOptedOut
+          sms_reminder_birthday: isOptedOut,
+          sms_reminder_holiday: isOptedOut,
+          sms_reminder_review: isOptedOut,
+          sms_reminder_followup: isOptedOut
         })
       });
       completedRefs += batchRefs.length;
@@ -256,7 +256,7 @@ async function bulkSMSOptOut(isOptedOut){
 // Update SMS opt-out preference
 async function updateSMSOptOut(ref, type, isOptedOut){
   try{
-    const colMap={'birthday':'sms_optout_birthday','holiday':'sms_optout_holiday','review':'sms_optout_review','followup':'sms_optout_followup'};
+    const colMap={'birthday':'sms_reminder_birthday','holiday':'sms_reminder_holiday','review':'sms_reminder_review','followup':'sms_reminder_followup'};
     const col=colMap[type];
     const res=await fetch(`${API_BASE}/api/patients`,{
       method:"PUT",

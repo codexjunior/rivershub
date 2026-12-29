@@ -65,7 +65,7 @@ function validatePatient(body, isUpdate = false) {
   }
 
   // Boolean SMS opt-outs
-  ['sms_optout_birthday', 'sms_optout_holiday', 'sms_optout_review', 'sms_optout_followup'].forEach(k => {
+  ['sms_reminder_birthday', 'sms_reminder_holiday', 'sms_reminder_review', 'sms_reminder_followup'].forEach(k => {
     if (body[k] !== undefined) {
       cleaned[k] = body[k] !== null ? Boolean(body[k]) : null;
     }

@@ -250,7 +250,7 @@ module.exports = async function handler(req, res) {
 
     let query = supabase
       .from("patients")
-      .select("reference_number,email,name,phone,gender,age_category,created_at,sms_optout_birthday,sms_optout_holiday,sms_optout_review,sms_optout_followup", { count: "exact" })      .order("created_at", { ascending: false })
+      .select("reference_number,email,name,phone,gender,age_category,created_at,sms_reminder_birthday,sms_reminder_holiday,sms_reminder_review,sms_reminder_followup", { count: "exact" })      .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
 
     if (search) {
@@ -316,7 +316,7 @@ module.exports = async function handler(req, res) {
         if (refs.length === 0) return res.status(400).json({ error: "references array is required" });
 
         const updateFields = {};
-        ['sms_optout_birthday', 'sms_optout_holiday', 'sms_optout_review', 'sms_optout_followup'].forEach(k => {
+        ['sms_reminder_birthday', 'sms_reminder_holiday', 'sms_reminder_review', 'sms_reminder_followup'].forEach(k => {
           if (body[k] !== undefined) updateFields[k] = Boolean(body[k]);
         });
 

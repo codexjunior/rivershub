@@ -288,10 +288,10 @@ async function handleBirthday(req, res) {
     // Fetch all patients with birthdate matching today (ignore year) and opted in
     const { data: patients, error } = await supabase
       .from("patients")
-      .select("reference_number, name, phone, birthdate, sms_optout_birthday")
+      .select("reference_number, name, phone, birthdate, sms_reminder_birthday")
       .neq("phone", null)
       .not("phone", "eq", "")
-      .eq("sms_optout_birthday", true);
+      .eq("sms_reminder_birthday", true);
 
     if (error) throw error;
 
@@ -355,10 +355,10 @@ async function handleHoliday(req, res) {
     // Fetch all patients with phone and opted in to holiday SMS, including gender
     const { data: patients, error } = await supabase
       .from("patients")
-      .select("name, phone, gender, sms_optout_holiday")
+      .select("name, phone, gender, sms_reminder_holiday")
       .neq("phone", null)
       .not("phone", "eq", "")
-      .eq("sms_optout_holiday", true);
+      .eq("sms_reminder_holiday", true);
 
     if (error) throw error;
 
@@ -448,11 +448,11 @@ async function handleReview(req, res) {
         // Get patient details including opt-out flag
         const { data: patient, error: patientErr } = await supabase
           .from("patients")
-          .select("reference_number, name, phone, sms_optout_review")
+          .select("reference_number, name, phone, sms_reminder_review")
           .eq("reference_number", invoice.reference_number)
           .single();
 
-        if (patientErr || !patient || !patient.phone || patient.sms_optout_review) continue;
+        if (patientErr || !patient || !patient.phone || !patient.sms_reminder_review) continue;
 
         // Use latest invoice per procedure per patient (dedupe key)
         const dedupeKey = `${patient.reference_number}-${act.name}`;
@@ -524,10 +524,10 @@ async function handleFollowup(req, res) {
     // Fetch all patients with phone and opted in to followup SMS
     const { data: patients, error } = await supabase
       .from("patients")
-      .select("name, phone, sms_optout_followup")
+      .select("name, phone, sms_reminder_followup")
       .neq("phone", null)
       .not("phone", "eq", "")
-      .eq("sms_optout_followup", true);
+      .eq("sms_reminder_followup", true);
 
     if (error) throw error;
 
