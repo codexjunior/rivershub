@@ -11,7 +11,7 @@
 const { authRequest } = require("./_auth");
 const { createClient } = require("@supabase/supabase-js");
 const { applyCors } = require("./_cors");
-const { google } = require("googleapis");
+const nodemailer = require("nodemailer");
 
 // ── Supabase singleton ────────────────────────────────────────────────────────
 let _supabase = null;
@@ -23,42 +23,23 @@ function getSupabase() {
 }
 
 // ── Gmail API sender (HTTPS — no SMTP ports, works on Vercel) ─────────────────
-async function sendViaGmailAPI({ to, subject, html }) {
-  const clientId     = process.env.GMAIL_CLIENT_ID;
-  const clientSecret = process.env.GMAIL_CLIENT_SECRET;
-  const refreshToken = process.env.GMAIL_REFRESH_TOKEN;
-  const gmailUser    = process.env.GMAIL_USER;
-
-  if (!clientId || !clientSecret || !refreshToken || !gmailUser) {
-    throw new Error(
-      "Missing Gmail OAuth2 env vars. Need: GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, GMAIL_USER"
-    );
+// ── Gmail sender (App Password, same as the booking site) ─────
+async function sendEmail({ to, subject, html }) {
+  const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env;
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
+    throw new Error("Missing env vars: GMAIL_USER, GMAIL_APP_PASSWORD");
   }
 
-  const oAuth2Client = new google.auth.OAuth2(clientId, clientSecret);
-  oAuth2Client.setCredentials({ refresh_token: refreshToken });
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+  });
 
-  const gmail = google.gmail({ version: "v1", auth: oAuth2Client });
-
-  // Build a raw RFC-2822 message and base64url-encode it
-  const messageParts = [
-    `From: "Rivers Dental Clinic" <${gmailUser}>`,
-    `To: ${to}`,
-    `Subject: ${subject}`,
-    `MIME-Version: 1.0`,
-    `Content-Type: text/html; charset=UTF-8`,
-    ``,
+  await transporter.sendMail({
+    from: `"Rivers Dental Clinic" <${GMAIL_USER}>`,
+    to,
+    subject,
     html,
-  ];
-  const raw = Buffer.from(messageParts.join("\r\n"))
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-
-  await gmail.users.messages.send({
-    userId: "me",
-    requestBody: { raw },
   });
 }
 
@@ -117,20 +98,20 @@ module.exports = async function handler(req, res) {
   if (req.method === "POST") {
 
     // ── Email action ─────────────────────────────────────────────────────────
-    if (body.action === "email") {
+        if (body.action === "email") {
       const { to, invoiceHtml, invoiceNumber } = body;
       if (!to)          return res.status(400).json({ error: "to (email address) is required" });
       if (!invoiceHtml) return res.status(400).json({ error: "invoiceHtml is required" });
 
       const subject = `Invoice ${invoiceNumber ? `#${invoiceNumber}` : ""}, Rivers Dental Clinic`;
-      console.log(`[invoices] 📧 Sending invoice email to ${to} via Gmail API`);
+      console.log(`[invoices] 📧 Sending invoice email to ${to}`);              // changed
 
       try {
-        await sendViaGmailAPI({ to, subject, html: invoiceHtml });
+        await sendEmail({ to, subject, html: invoiceHtml });                    // changed
         console.log(`[invoices] ✅ Invoice emailed successfully to ${to}`);
         return res.status(200).json({ success: true });
       } catch (err) {
-        console.error("[invoices] ❌ Gmail API email failed:", err.message);
+        console.error("[invoices] ❌ Email failed:", err.message);              // changed
         return res.status(500).json({ error: `Failed to send email: ${err.message}` });
       }
     }
