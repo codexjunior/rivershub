@@ -3,9 +3,9 @@
 // ════════════════════════════════════════════════════════════════
 let invRowCount=0;
 
-// Generate unique invoice code client-side (e.g., "43e24w")
+// Generate unique invoice code client-side (e.g., "43E24W")
 function generateInvoiceCode() {
-  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
   let code = "";
   for (let i = 0; i < 6; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
