@@ -57,7 +57,7 @@ function renderSMSPreferencesTable(){
   // Apply search filter
   if(smsFilterState.search){
     const q=smsFilterState.search.toLowerCase();
-    filtered=filtered.filter(p=>p.name.toLowerCase().includes(q)||p.reference_number.toLowerCase().includes(q));
+    filtered=filtered.filter(p=>(p.name||"").toLowerCase().includes(q)||p.reference_number.toLowerCase().includes(q));
   }
 
   // Apply opted-in/out filter
@@ -181,7 +181,7 @@ async function bulkSMSOptOut(isOptedOut){
     const search = smsFilterState.search ? smsFilterState.search.toLowerCase() : "";
     let filtered = allSMSPatients;
     if(search){
-      filtered=filtered.filter(p=>p.name.toLowerCase().includes(search)||p.reference_number.toLowerCase().includes(search));
+      filtered=filtered.filter(p=>(p.name||"").toLowerCase().includes(search)||p.reference_number.toLowerCase().includes(search));
     }
     if(smsFilterState.filterType==='opted-out'){
       filtered=filtered.filter(p=>p.sms_reminder_birthday||p.sms_reminder_holiday||p.sms_reminder_review||p.sms_reminder_followup);
@@ -220,7 +220,7 @@ async function bulkSMSOptOut(isOptedOut){
     // Send in safe batches of 500 references per request
     for(let i = 0; i < references.length; i += 500){
       const batchRefs = references.slice(i, i + 500);
-      await fetch(`${API_BASE}/api/patients`,{
+      const res = await fetch(`${API_BASE}/api/patients`,{
         method:"PUT",
         headers:{"Content-Type":"application/json",...authHeader()},
         body:JSON.stringify({
@@ -232,6 +232,7 @@ async function bulkSMSOptOut(isOptedOut){
           sms_reminder_followup: isOptedOut
         })
       });
+      if(!res.ok) throw new Error("Bulk update failed");
       completedRefs += batchRefs.length;
       if(progressBar && totalRefs > 0){
         const pct = Math.round((completedRefs / totalRefs) * 90) + 10;
@@ -250,6 +251,7 @@ async function bulkSMSOptOut(isOptedOut){
     console.error("Bulk update error:", e);
     if(progressBar) progressBar.style.display = "none";
     showToast("Failed to bulk update",true);
+    await loadSMSOptOuts();
   }
 }
 
@@ -264,8 +266,9 @@ async function updateSMSOptOut(ref, type, isOptedOut){
       body:JSON.stringify({reference_number:ref,[col]:isOptedOut})
     });
     const data=await res.json();
-    if(!res.ok)showToast(data.error||"Failed to update",true);
-  }catch{showToast("Network error",true);}
+    if(res.ok){const p=allSMSPatients.find(x=>x.reference_number===ref);if(p)p[col]=isOptedOut;}
+    else{showToast(data.error||"Failed to update",true);renderSMSPreferencesTable();}
+  }catch{showToast("Network error",true);renderSMSPreferencesTable();}
 }
 
 // Load on page switch to Reminders

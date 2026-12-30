@@ -409,6 +409,7 @@ async function handleReview(req, res) {
 
   try {
     const supabase = getSupabaseClient();
+    const today = getTodayDateStr();
 
     // Fetch all medical acts with review_months set
     const { data: acts, error: actsErr } = await supabase
@@ -422,49 +423,54 @@ async function handleReview(req, res) {
     console.log(`[sms-review] Found ${acts.length} act(s) with review intervals`);
 
     const reviewsToSend = [];
-    const sentToday = {}; // Track patients already sent review reminders today (per procedure)
 
-    // For each act with a review interval, find patients with latest invoice for that procedure
     for (const act of acts) {
-      const { data: invoices, error: invErr } = await supabase
-        .from("invoice_items")
-        .select("invoice_id, procedure")
-        .ilike("procedure", `%${act.name}%`);
+      // All invoice items for this procedure (Supabase returns up to 1000 rows at a time)
+      const items = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase
+          .from("invoice_items")
+          .select("invoice_id")
+          .ilike("procedure", `%${act.name}%`)
+          .order("invoice_id")
+          .range(from, from + 999);
 
-      if (invErr) continue; // Skip this act if error
+        if (error) throw error;
+        items.push(...data);
+        if (data.length < 1000) break;
+      }
 
-      for (const item of invoices) {
-        const { data: invoice, error: invoiceErr } = await supabase
+      // Find each patient's LATEST visit for this procedure
+      const invoiceIds = [...new Set(items.map((i) => i.invoice_id))];
+      const lastVisits = {};
+
+      for (let i = 0; i < invoiceIds.length; i += 200) {
+        const { data: invoices, error } = await supabase
           .from("invoices")
-          .select("id, reference_number, date")
-          .eq("id", item.invoice_id)
-          .single();
+          .select("reference_number, date")
+          .in("id", invoiceIds.slice(i, i + 200));
 
-        if (invoiceErr) continue;
+        if (error) throw error;
 
-        const dueDate = calculateDueDate(invoice.date, act.review_months);
-        if (!isWithin7Days(dueDate)) continue;
+        for (const inv of invoices) {
+          const current = lastVisits[inv.reference_number];
+          if (!current || inv.date > current) lastVisits[inv.reference_number] = inv.date;
+        }
+      }
 
-        // Get patient details including opt-out flag
+      // Remind only on the day the review falls due
+      for (const [reference, lastVisit] of Object.entries(lastVisits)) {
+        if (calculateDueDate(lastVisit, act.review_months) !== today) continue;
+
         const { data: patient, error: patientErr } = await supabase
           .from("patients")
           .select("reference_number, name, phone, sms_reminder_review")
-          .eq("reference_number", invoice.reference_number)
+          .eq("reference_number", reference)
           .single();
 
         if (patientErr || !patient || !patient.phone || !patient.sms_reminder_review) continue;
 
-        // Use latest invoice per procedure per patient (dedupe key)
-        const dedupeKey = `${patient.reference_number}-${act.name}`;
-        if (sentToday[dedupeKey]) continue;
-        sentToday[dedupeKey] = true;
-
-        reviewsToSend.push({
-          patient,
-          procedure: act.name,
-          dueDate,
-          invoiceId: invoice.id,
-        });
+        reviewsToSend.push({ patient, procedure: act.name, lastVisit });
       }
     }
 
@@ -477,7 +483,7 @@ async function handleReview(req, res) {
     for (const review of reviewsToSend) {
       const message =
         `Hello ${titleCase(review.patient.name)}, it's time for your ${review.procedure.toLowerCase()} review! ` +
-        `Your last appointment was on ${review.dueDate}. ` +
+        `Your last appointment was on ${review.lastVisit.slice(0, 10)}. ` +
         `Please call 030 244 8742 to schedule your visit.`;
 
       try {
